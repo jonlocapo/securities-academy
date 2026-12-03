@@ -64,6 +64,7 @@ tex('log_(1/8)(64)', '\\log_{\\frac{1}{8}}\\left(64\\right)');
 {
   const sv = (text, want) => { n++; const r = C.sheet(text).value; if (!r || !r.ok || Math.abs(r.v - want) > 1e-9 * Math.max(1, Math.abs(want))) bad('sheet ' + JSON.stringify(text) + ' -> ' + JSON.stringify(r) + ', want ' + want); };
   sv('q = 20/4\n20q', 100); sv('20q\n\nq = 3+5', 160); sv('a = b + 1\nb = 2\na*10', 30); sv('pv = 100/1.05^3\nr = 5%\npv*(1+r)^3', 100);
+  sv('b = -20\na = 2\n-b/2a', 5); sv('a = 2\n1/2a', 0.25); sv('a = 2\n1/2*a', 1); sv('1/2pi', 1 / (2 * Math.PI)); // implied multiplication binds tighter than /
   n++; if (C.sheet('q = 5').main !== -1) bad('definitions alone fill nothing');
   const no = (text, lineRe, why) => { n++; const r = C.sheet(text); const msgs = r.lines.map((L) => (L.r && L.r.msg) || '').join(' | '); if ((r.value && r.value.ok) || !lineRe.test(msgs)) bad(why + ': ' + msgs); };
   no('q = 1\nq = 2\nq', /Does not hold/, 'a name defined twice');

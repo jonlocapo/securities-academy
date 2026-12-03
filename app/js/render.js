@@ -148,13 +148,14 @@
   };
 
   // how a number field asks for input: 'decimal' keyboard, or none on touch screens while the calculator types for it
-  const numMode = () => (SA.calc && SA.calc.inputMode ? SA.calc.inputMode() : 'decimal');
+  // an exercise with calc: false (a rule to apply by hand, such as the index laws) gets a plain number field
+  const numMode = (inst) => (inst && inst.calc === false ? 'decimal' : SA.calc && SA.calc.inputMode ? SA.calc.inputMode() : 'decimal');
   // what the calculator writes into a field: decimals to round to, relative tolerance, and % fields (value × 100)
-  const calcAttrs = (dp, tol, pct) => ({ 'data-calc': '1', 'data-calc-dp': String(dp == null ? 2 : dp), 'data-calc-rel': tol && tol.rel ? String(tol.rel) : null, 'data-calc-pct': pct ? '1' : null });
+  const calcAttrs = (inst, dp, tol, pct) => (inst && inst.calc === false ? {} : { 'data-calc': '1', 'data-calc-dp': String(dp == null ? 2 : dp), 'data-calc-rel': tol && tol.rel ? String(tol.rel) : null, 'data-calc-pct': pct ? '1' : null });
 
   /* ---------- numeric ---------- */
   R.numeric = function (c, inst, onChange) {
-    const input = h('input', Object.assign({ type: 'text', inputmode: numMode(), autocomplete: 'off', spellcheck: 'false', class: 'num-input', 'aria-label': 'Your answer' }, calcAttrs(inst.dp, inst.tol, /^\s*%\s*$/.test(inst.unit || ''))));
+    const input = h('input', Object.assign({ type: 'text', inputmode: numMode(inst), autocomplete: 'off', spellcheck: 'false', class: 'num-input', 'aria-label': 'Your answer' }, calcAttrs(inst, inst.dp, inst.tol, /^\s*%\s*$/.test(inst.unit || ''))));
     input.addEventListener('input', () => onChange(input.value));
     const unit = inst.unit ? mdEl('span', 'unit', inst.unit, true) : null;
     c.appendChild(h('div', { class: 'num-row' }, input, unit));
@@ -185,7 +186,7 @@
         slots[k] = b; p.appendChild(b);
       } else {
         const nb = inst.blanks[k].numeric, after = parts[idx + 1] || '';
-        const inp = h('input', Object.assign({ type: 'text', class: 'blank-input', autocomplete: 'off', spellcheck: 'false', inputmode: nb ? numMode() : null, 'aria-label': 'Blank ' + (k + 1) }, nb ? calcAttrs(nb.dp, nb.tol, /^\s*%(?!²)/.test(after)) : {}));
+        const inp = h('input', Object.assign({ type: 'text', class: 'blank-input', autocomplete: 'off', spellcheck: 'false', inputmode: nb ? numMode(inst) : null, 'aria-label': 'Blank ' + (k + 1) }, nb ? calcAttrs(inst, nb.dp, nb.tol, /^\s*%(?!²)/.test(after)) : {}));
         inp.addEventListener('input', () => { vals[k] = inp.value; onChange(vals.slice()); });
         inputs[k] = inp; p.appendChild(inp);
       }
@@ -377,7 +378,7 @@
         const cr = h('button', { type: 'button', class: 'seg-btn' + (l.side === 'Cr' ? ' sel' : ''), 'aria-pressed': l.side === 'Cr' ? 'true' : 'false' }, 'Cr');
         const setSide = (s) => { l.side = s; dr.classList.toggle('sel', s === 'Dr'); cr.classList.toggle('sel', s === 'Cr'); dr.setAttribute('aria-pressed', s === 'Dr' ? 'true' : 'false'); cr.setAttribute('aria-pressed', s === 'Cr' ? 'true' : 'false'); upd(); onChange(get()); };
         dr.addEventListener('click', () => setSide('Dr')); cr.addEventListener('click', () => setSide('Cr'));
-        const amt = h('input', { type: 'text', inputmode: numMode(), autocomplete: 'off', class: 'j-amt', 'data-calc': '1', 'data-calc-dp': '2', 'aria-label': 'Amount, line ' + (i + 1), value: l.amount });
+        const amt = h('input', Object.assign({ type: 'text', inputmode: numMode(inst), autocomplete: 'off', class: 'j-amt', 'aria-label': 'Amount, line ' + (i + 1), value: l.amount }, calcAttrs(inst, 2)));
         amt.addEventListener('input', () => { l.amount = amt.value; upd(); onChange(get()); });
         const rm = h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Remove line ' + (i + 1), disabled: lines.length <= 1 }, '×');
         rm.addEventListener('click', () => { lines.splice(i, 1); draw(); upd(); onChange(get()); });
@@ -412,7 +413,7 @@
       const tr = h('tr');
       row.forEach((cell, ci) => {
         if (isBlankCell(cell)) {
-          const inp = h('input', Object.assign({ type: 'text', class: 'cell-input', autocomplete: 'off', inputmode: cell.accept ? 'text' : numMode(), 'aria-label': 'Row ' + (ri + 1) + ', ' + stripMd(inst.columns[ci]) }, cell.accept ? {} : calcAttrs(cell.dp, cell.tol, /%(?!²)/.test(String(inst.columns[ci])))));
+          const inp = h('input', Object.assign({ type: 'text', class: 'cell-input', autocomplete: 'off', inputmode: cell.accept ? 'text' : numMode(inst), 'aria-label': 'Row ' + (ri + 1) + ', ' + stripMd(inst.columns[ci]) }, cell.accept ? {} : calcAttrs(inst, cell.dp, cell.tol, /%(?!²)/.test(String(inst.columns[ci])))));
           inp.addEventListener('input', () => { resp[ri + ',' + ci] = inp.value; onChange(Object.assign({}, resp)); });
           inputs.push({ key: ri + ',' + ci, el: inp }); tr.appendChild(h('td', { class: 'blank' }, inp));
         } else tr.appendChild(h('td', null, mdEl('span', '', String(cell), true)));

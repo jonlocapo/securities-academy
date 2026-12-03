@@ -118,27 +118,26 @@ To write a number in scientific notation, move the decimal point until one non-z
       id: 'evaluate-power',
       template: 'numeric',
       generate(r, f) {
-        const b = r.int(2, 12);
         const mode = r.pick(['single', 'product', 'quotient']);
+        const b = mode === 'single' ? r.int(2, 5) : r.int(2, 12);
         if (mode === 'single') {
-          const e = r.int(-4, 6);
+          const e = r.int(-3, 4); // small enough to work out by hand
           const v = Math.pow(b, e);
           return {
             prompt: `Evaluate $${b}^{${e}}$ and enter the result as a decimal number. (Give at least 4 significant figures; an answer within 0.1% is accepted.)`,
-            answer: v, dp: 8, tol: { rel: 0.001 }, unit: '',
-            hints: e < 0 ? [`A negative exponent means reciprocal: $${b}^{${e}} = 1/${b}^{${-e}}$.`, `$${b}^{${-e}} = ${f.num(Math.pow(b, -e), 0)}$.`] : [`Multiply ${b} by itself ${e} times (or use the \`^\` key).`],
+            answer: v, dp: 8, tol: { rel: 0.001 }, unit: '', calc: false,
+            hints: e < 0 ? [`A negative exponent means reciprocal: $${b}^{${e}} = 1/${b}^{${-e}}$.`, `$${b}^{${-e}} = ${f.num(Math.pow(b, -e), 0)}$.`] : e === 0 ? ['Any non-zero number to the power 0 is 1.'] : [`Multiply ${b} by itself ${e} times.`],
             solution: e < 0 ? `$${b}^{${e}} = 1/${b}^{${-e}} = 1/${f.num(Math.pow(b, -e), 0)} = ${v.toPrecision(5)}$` : `$${b}^{${e}} = ${f.num(v, 0)}$`,
           };
         }
         let m, n, e;
         do { m = r.int(-3, 6); n = r.int(-3, 6); e = mode === 'product' ? m + n : m - n; } while (e < -4 || e > 7);
-        const v = Math.pow(b, e);
         const sym = mode === 'product' ? `${b}^{${m}} \\times ${b}^{${n}}` : `\\dfrac{${b}^{${m}}}{${b}^{${n}}}`;
         return {
-          prompt: `Evaluate $${sym}$ and enter the result as a decimal number. Combining the powers first makes it easier. (Give at least 4 significant figures; an answer within 0.1% is accepted.)`,
-          answer: v, dp: 8, tol: { rel: 0.001 }, unit: '',
-          hints: [`Same base, so ${mode === 'product' ? 'add' : 'subtract'} the exponents.`, `The exponent becomes ${m} ${mode === 'product' ? '+' : '−'} (${n}) = ${e}.`, `Now evaluate $${b}^{${e}}$.`],
-          solution: `$${sym} = ${b}^{${e}} = ${e < 0 ? '1/' + f.num(Math.pow(b, -e), 0) + ' = ' + v.toPrecision(5) : f.num(v, 0)}$`,
+          prompt: `Write $${sym}$ as a single power of ${b}. What is the exponent?`,
+          answer: e, dp: 0, tol: { abs: 0.01 }, unit: '', calc: false,
+          hints: [`Same base, so ${mode === 'product' ? 'add' : 'subtract'} the exponents.`, `${m} ${mode === 'product' ? '+' : '−'} (${n}) = ?`],
+          solution: `$${sym} = ${b}^{${m} ${mode === 'product' ? '+' : '-'} (${n})} = ${b}^{${e}}$, so the exponent is **${e}**.`,
         };
       },
     },
