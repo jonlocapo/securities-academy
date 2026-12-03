@@ -123,6 +123,9 @@ Examples are not all Italian or all EUR. Any generator with money, a person, a c
 - `prompt`: md, required.
 - `hints`: [md], 1–3 hints, progressively revealing.
 - `solution`: md, the full worked solution shown after answering. Required for numeric/table/journal.
+- `calc: false`: no calculator on this question's number fields. Use it when the question practises a rule done by hand
+  (index laws, log rules), where the calculator would give the answer away. Leave it out when the question practises
+  using a calculator key ("Use the ln key").
 
 ### Fields per template
 

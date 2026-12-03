@@ -95,13 +95,18 @@
       return a;
     }
     function mul() {
-      let a = unary();
+      let a = jux();
       for (;;) {
         const x = peek();
-        if (x && x.t === 'op' && (x.v === '*' || x.v === '/')) { p++; a = { k: 'bin', op: x.v, a, b: unary() }; }
-        else if (starts(x)) a = { k: 'bin', op: '*', a, b: unary(), imp: true }; // 2pi, 3sqrt(2), (1+r)(1+s)
+        if (x && x.t === 'op' && (x.v === '*' || x.v === '/')) { p++; a = { k: 'bin', op: x.v, a, b: jux() }; }
         else return a;
       }
+    }
+    // implied multiplication binds tighter than * and /: b/2a is b/(2a)
+    function jux() {
+      let a = unary();
+      while (starts(peek())) a = { k: 'bin', op: '*', a, b: unary(), imp: true }; // 2pi, 3sqrt(2), (1+r)(1+s)
+      return a;
     }
     function unary() {
       const x = peek();
