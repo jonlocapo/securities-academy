@@ -725,7 +725,10 @@
       if (box.contains(t) || (kb && kb.contains(t)) || t === target) { if (sugs.length && !sugEl.contains(t)) hideSug(); return; }
       if (sugs.length || !tipEl.hidden) { hideSug(); toggleTip(false); return; }
       if (t.matches && t.matches('input[data-calc]')) return; // another number field: focusin moves it there
-      close();
+      // close after the click lands: closing now moves the page up and the click misses its button
+      const was = target;
+      const later = () => { doc.removeEventListener('pointerup', later, true); setTimeout(() => { if (target === was) close(); }, 0); };
+      doc.addEventListener('pointerup', later, true);
     }, true);
     // the field was marked or removed, or the page changed
     let queued = false;
