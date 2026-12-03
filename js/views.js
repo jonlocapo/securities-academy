@@ -130,12 +130,11 @@
     results.forEach((r, k) => {
       if (!r.host) return;
       const inst = r.inst || {};
-      // three outcomes: right first time, right in the end but with help (not counted), wrong
-      const helped = !r.correct && r.solved, how = r.hinted && r.tries > 1 ? 'after a hint and a retry' : r.hinted ? 'after a hint' : 'on a retry';
-      const item = h('details', { class: 'rv ' + (r.correct ? 'rv-ok' : helped ? 'rv-help' : 'rv-bad'), open: r.correct ? null : true },
-        h('summary', null, h('span', { class: 'rv-mark', 'aria-hidden': 'true' }, r.correct ? '✓' : helped ? '✓' : '✗'), ' Question ' + (k + 1) + (helped ? ' (right ' + how + ', so not counted)' : '')));
+      const ok = r.correct || r.solved;
+      const item = h('details', { class: 'rv ' + (ok ? 'rv-ok' : 'rv-bad'), open: ok ? null : true },
+        h('summary', null, h('span', { class: 'rv-mark', 'aria-hidden': 'true' }, ok ? '✓' : '✗'), ' Question ' + (k + 1)));
       item.appendChild(r.host);
-      if (inst.solution) item.appendChild(h('div', { class: 'feedback ' + (r.correct ? 'good' : helped ? 'neutral' : 'bad') }, mdEl('div', 'solution', inst.solution)));
+      if (inst.solution) item.appendChild(h('div', { class: 'feedback ' + (ok ? 'good' : 'bad') }, mdEl('div', 'solution', inst.solution)));
       sec.appendChild(item);
     });
     rootEl.appendChild(sec);
