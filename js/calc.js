@@ -430,7 +430,7 @@
     ncr: ['<sup>n</sup>C<sub>r</sub>', 'ncr(|, )', 'Combinations'], pct: ['%', '%', 'Per cent'], ans: ['Ans', 'ans', 'Last result'],
     mul: ['×', '×', 'Times', 'o'], div: ['÷', '÷', 'Divide', 'o'], add: ['+', '+', 'Plus', 'o'], sub: ['−', '−', 'Minus', 'o'], comma: [',', ', ', 'Comma'],
     dot: ['.', '.', 'Decimal point', 'n'], left: ['←', '', 'Move left', 'nav'], right: ['→', '', 'Move right', 'nav'], back: ['⌫', '', 'Delete', 'nav'],
-    clear: ['AC', '', 'Clear', 'nav'], enter: ['↵', '', 'Check the answer', 'go'],
+    clear: ['AC', '', 'Clear', 'nav'], enter: ['↵', '', 'New line', 'go'],
   };
   for (let d = 0; d <= 9; d++) SYM[d] = [String(d), String(d), null, 'n'];
   const DESK_SYMS = ['frac', 'pow', 'sq', 'sqrt', 'root', 'lp', 'rp', 'pi', 'e', 'ln', 'log', 'logb', 'exp', 'ten', 'fact', 'ncr', 'pct', 'ans'];
@@ -442,7 +442,7 @@
   };
   const GUIDE = [['^', 'power: 1.05^3'], ['/', 'divide or fraction: 1/8'], ['*', 'times'], ['( )', 'group: (1+r)^n'], ['sqrt(x), root(n, x)', 'square and nth root'],
     ['ln(x), log(x), log_b(x)', 'logs: natural, base 10, base b'], ['log_(1/8)(x)', 'a base worked out first'], ['exp(x), e', 'e to the power, e'], ['pi, ans', 'π, last result'], ['n!, ncr(n, r)', 'factorial, combinations'],
-    ['5%', 'per cent (0.05)'], ['Enter', 'check the answer']];
+    ['5%', 'per cent (0.05)'], ['Enter', 'new line'], ['Ctrl+Enter', 'check the answer']];
 
   let box = null, inp, prev, sugEl, symEl, tipEl, symBtn, tipBtn, kb = null, kbBody, kbTabs = {}, page = 'num';
   let target = null, ans = null, sugs = [], sugAt = 0, tabbing = false;
@@ -467,7 +467,7 @@
     inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-autocomplete', 'list'); inp.setAttribute('aria-expanded', 'false'); inp.setAttribute('aria-controls', 'cq-sug');
     if (TOUCH) inp.setAttribute('inputmode', 'none');
     const btn = (html, label) => { const b = el('button', 'cq-btn', html); b.type = 'button'; b.setAttribute('aria-label', label); noFocusLoss(b); return b; };
-    symBtn = btn('√x', 'Symbols'); symBtn.setAttribute('aria-expanded', 'false');
+    symBtn = btn('<span class="cq-sigma">Σ</span>', 'Symbols'); symBtn.setAttribute('aria-expanded', 'false');
     tipBtn = btn('?', 'How to type'); tipBtn.setAttribute('aria-expanded', 'false');
     const xBtn = btn('×', 'Close calculator');
     if (TOUCH) symBtn.hidden = true; // the docked keyboard has the symbols
@@ -518,7 +518,7 @@
       if (id === 'left' || id === 'right') { const q = Math.max(0, inp.selectionStart + (id === 'left' ? -1 : 1)); inp.setSelectionRange(q, q); suggestNow(); return; }
       if (id === 'back') { const a = inp.selectionStart, z = inp.selectionEnd; if (a === z && a > 0) setText(inp.value.slice(0, a - 1) + inp.value.slice(z), a - 1); else setText(inp.value.slice(0, a) + inp.value.slice(z), a); return; }
       if (id === 'clear') { setText('', 0); return; }
-      if (id === 'enter') { if (onEmptyLine()) submit(); else insert('\n'); return; }
+      if (id === 'enter') { insert('\n'); return; }
       insert(ins);
     });
     return b;
@@ -575,21 +575,16 @@
     // the calculator sits inside the exercise, which checks the answer on Enter: keep its own keys to itself
     if (ev.key === 'Enter' || ev.key === 'Escape') ev.stopPropagation();
     if (sugs.length && (ev.key === 'ArrowDown' || ev.key === 'ArrowUp')) { ev.preventDefault(); sugAt = (sugAt + (ev.key === 'ArrowDown' ? 1 : sugs.length - 1)) % sugs.length; drawSug(); return; }
-    if (sugs.length && (ev.key === 'Tab' || (ev.key === 'Enter' && !ev.shiftKey))) { ev.preventDefault(); pick(sugAt); return; }
+    if (sugs.length && (ev.key === 'Tab' || (ev.key === 'Enter' && !ev.shiftKey && !ev.ctrlKey && !ev.metaKey))) { ev.preventDefault(); pick(sugAt); return; }
     if (ev.key === 'Escape') {
       ev.preventDefault();
       if (sugs.length) { hideSug(); return; }
       if (!tipEl.hidden) { toggleTip(false); return; }
       dismiss(); return;
     }
-    if (ev.key === 'Enter') { if (onEmptyLine()) { ev.preventDefault(); submit(); } } // otherwise a new line
+    if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); submit(); } // Enter alone: a new line
   }
   // Enter: the field already holds the value; check the answer as Enter in the field would
-  // the caret's line is empty (or there is nothing typed): Enter checks the answer instead of starting a line
-  function onEmptyLine() {
-    const v = inp.value, a = inp.selectionStart, from = v.lastIndexOf('\n', a - 1) + 1, to = v.indexOf('\n', a);
-    return !v.slice(from, to < 0 ? v.length : to).trim();
-  }
   function submit() {
     const r = sheet(inp.value, { ans }).value || {};
     if (r.ok) ans = r.v;
