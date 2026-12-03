@@ -45,6 +45,13 @@ const CASES = [
     const t = await p.evaluate(() => { const l = document.querySelector('.cq-line'); return { tex: l && l.querySelector('.cq-tex') ? l.querySelector('.cq-tex').textContent : '', val: !!(l && l.querySelector('.cq-val')) }; });
     if (!/0\.07%.*×/.test(t.tex) || t.val) bad('unfinished "0.07%*" should show 0.07% × and no value: ' + JSON.stringify(t));
   }
+  // a click on the button below with the calculator open lands, though closing the calculator moves the page
+  if (found) {
+    await p.click('input.num-input'); await p.waitForTimeout(60);
+    await p.evaluate(() => { const i = document.querySelector('.cq-in'); i.value = '2+3'; i.dispatchEvent(new Event('input', { bubbles: true })); });
+    await p.click('.exercise > .btn-row .btn.primary'); await p.waitForTimeout(150);
+    if (await p.evaluate(() => { const f = document.querySelector('.feedback'); return !f || f.hidden; })) bad('a click on Check with the calculator open did not check the answer');
+  }
   errors.forEach((e) => bad('page error: ' + e));
   await b.close();
   if (problems) { console.log('E2E CALC: ' + problems + ' problem(s)'); process.exit(1); }

@@ -325,18 +325,18 @@ A cost model gives an example. Very small orders carry a high fixed cost per uni
         }
         if (mode === 'min') {
           return {
-            prompt: `An execution-cost model is $${fmt.replace('−', '-')}$ (${CCY} thousands) for order size $q$ (lots). What is the lowest possible cost? (2 dp)`,
-            answer: minC, dp: 2, tol: { abs: 0.01 }, unit: '',
+            prompt: `An execution-cost model is $${fmt.replace('−', '-')}$ (${CCY} thousands) for order size $q$ (lots). What is the lowest possible cost, in ${CCY} thousands? (2 dp)`,
+            answer: minC, dp: 2, tol: { abs: 0.01 }, unit: `${CCY} thousands`,
             hints: ['Find the vertex first: $q^* = -b/(2a)$.', `$q^* = ${qs}$. Now substitute it into $C(q)$.`],
-            solution: `$q^* = ${-b}/${2 * a} = ${qs}$. $C(${qs}) = ${a}\\cdot${qs * qs} ${b < 0 ? '-' : '+'} ${Math.abs(b * qs)} + ${c}$ = **${minC}**`,
+            solution: `$q^* = ${-b}/${2 * a} = ${qs}$. $C(${qs}) = ${a}\\cdot${qs * qs} ${b < 0 ? '-' : '+'} ${Math.abs(b * qs)} + ${c}$ = **${minC}** (${CCY} thousands)`,
           };
         }
         const q = r.int(1, 15), v = a * q * q + b * q + c;
         return {
-          prompt: `An execution-cost model is $${fmt.replace('−', '-')}$ (${CCY} thousands) for order size $q$ (lots). What is the cost at $q = ${q}$? (2 dp)`,
-          answer: v, dp: 2, tol: { abs: 0.01 }, unit: '',
+          prompt: `An execution-cost model is $${fmt.replace('−', '-')}$ (${CCY} thousands) for order size $q$ (lots). What is the cost at $q = ${q}$, in ${CCY} thousands? (2 dp)`,
+          answer: v, dp: 2, tol: { abs: 0.01 }, unit: `${CCY} thousands`,
           hints: [`Square first: $${q}^2 = ${q * q}$.`, `Then compute ${a} × ${q * q}, ${b} × ${q} and add ${c}.`],
-          solution: `$C(${q}) = ${a}\\cdot${q * q} ${b < 0 ? '-' : '+'} ${Math.abs(b * q)} + ${c}$ = **${v}**`,
+          solution: `$C(${q}) = ${a}\\cdot${q * q} ${b < 0 ? '-' : '+'} ${Math.abs(b * q)} + ${c}$ = **${v}** (${CCY} thousands)`,
         };
       },
     },

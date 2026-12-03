@@ -180,8 +180,10 @@ function coreTests() {
   eq('lv after 2/3', SA.unitLevel(st, 'F1.1'), 1);
   SA.applyPractice(st, 'F1.1', [{ unitId: 'F1.1', correct: true }, { unitId: 'F1.1', correct: true }, { unitId: 'F1.1', correct: true }]);
   eq('lv after 3/3', SA.unitLevel(st, 'F1.1'), 3);
+  st.units['F1.1'].pd -= 1; SA.applyPractice(st, 'F1.2', [{ unitId: 'F1.2', correct: true }, { unitId: 'F1.1', correct: true, callback: true }], { xpDone: true });
+  eq('a recall answer before the unit is due does not master it', SA.unitLevel(st, 'F1.1'), 3);
   st.units['F1.1'].pd -= 1; SA.applyPractice(st, 'F1.2', [{ unitId: 'F1.2', correct: true }, { unitId: 'F1.1', correct: true, callback: true }]);
-  eq('mastered via callback next day', SA.unitLevel(st, 'F1.1'), 4);
+  eq('mastered via recall once due', SA.unitLevel(st, 'F1.1'), 4);
   eq('xp', st.xp, 10 * 2 + 3 + 30 + 5 + 20); // +5 combo for 3 first-try answers in a row
   // hints: the shown score counts a right first answer as right; the level credit counts it 1/(hints+1)
   {
@@ -320,7 +322,7 @@ function coreTests() {
     ids.slice(0, 6).forEach((x) => { st.units[x] = { lv: 2, pd: 0 }; });
     const last = ids[ids.length - 1];
     SA.units[last] = SA.units[last] || { exercises: [{ id: 'a', template: 'numeric' }, { id: 'b', template: 'numeric' }, { id: 'c', template: 'numeric' }] };
-    for (let k = 1; k <= 200; k++) { const cb = SA.composePractice(st, last, k).filter((i) => i.callback).map((i) => i.unitId); if (new Set(cb).size < cb.length) dup = true; cb.forEach((x) => seen.add(x)); }
+    for (let k = 1; k <= 200; k++) { const cb = SA.composePractice(st, last, k).filter((i) => i.callback).map((i) => i.unitId); if (new Set(cb).size < cb.length) dup = true; cb.forEach((x) => seen.add(x)); SA.applyPractice(st, last, cb.map((x) => ({ unitId: x, correct: true, callback: true }))); }
     if (dup) bad('core', 'a practice set repeats a recall unit');
     if (seen.size < 4) bad('core', 'recall items come from too few units: ' + [...seen].join(','));
   }

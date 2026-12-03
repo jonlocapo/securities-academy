@@ -164,7 +164,7 @@ A weight is a share of a total (Q1.1). This is a weighted average: each price co
           const cost = f.round(n * p, 2);
           return {
             prompt: `You have a budget of **${f.money(B, CCY, 0)}**. A share costs **${f.money(p, CCY)}** and the broker charges a flat fee of **${f.money(F, CCY, 2)}** per order. What is the maximum whole number of shares you can buy?`,
-            answer: n, dp: 0, tol: { abs: 0.5 }, unit: '',
+            answer: n, dp: 0, tol: { abs: 0.5 }, unit: '', round: 'down',
             hints: [`Write the condition: $n \\times ${f.num(p, 2)} + ${F} \\le ${f.num(B, 0)}$.`, `Subtract the fee: $n \\times ${f.num(p, 2)} \\le ${f.num(B - F, 2)}$.`, 'Divide by the price and round **down**.'],
             solution: `$n \\le (${f.num(B, 0)} - ${F}) / ${f.num(p, 2)} = ${f.num((B - F) / p, 3)}$. Rounded down: **${n} shares** (cost ${f.money(cost, CCY)} + ${f.money(F, CCY)} fee).`,
           };
@@ -174,7 +174,7 @@ A weight is a share of a total (Q1.1). This is a weighted average: each price co
         const n = Math.floor(B / (p * (1 + c)) + 1e-9);
         return {
           prompt: `You have a budget of **${f.money(B, CCY, 0)}**. A share costs **${f.money(p, CCY)}** and the broker charges **${bp} bp** on the traded amount, added on top. What is the maximum whole number of shares you can buy?`,
-          answer: n, dp: 0, tol: { abs: 0.5 }, unit: '',
+          answer: n, dp: 0, tol: { abs: 0.5 }, unit: '', round: 'down',
           hints: [`${bp} bp = ${f.num(c, 4)} as a decimal, so each share effectively costs $p(1+c)$.`, `Effective price: ${f.num(p, 2)} × ${f.num(1 + c, 4)} = ${f.num(p * (1 + c), 4)}.`, 'Divide the budget by the effective price and round **down**.'],
           solution: `$n \\le B / (p(1+c)) = ${f.num(B, 0)} / (${f.num(p, 2)} \\times ${f.num(1 + c, 4)}) = ${f.num(B / (p * (1 + c)), 3)}$. Rounded down: **${n} shares**.`,
         };

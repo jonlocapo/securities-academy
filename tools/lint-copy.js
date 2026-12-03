@@ -59,6 +59,11 @@ for (const file of files) {
     if (/copy-ok/.test(line)) return;
     const where = path.relative(ROOT, file) + ':' + (i + 1);
     if (/\bplaceholder\s*[:=,]\s*['"`][^'"`]/.test(line) || /setAttribute\(\s*'placeholder'/.test(line)) bad(where, 'placeholder text');
+    // the hint weighting stays hidden: no text tells the learner that help changes what counts
+    for (const m of line.matchAll(/'([^']*)'|`([^`]*)`/g)) {
+      const t = m[1] || m[2] || '';
+      if (/\bnot counted\b|\b(?:does ?n[o']t|doesn't|won't|will not) count\b|\bcounts? (?:less|half|for less)\b|\bpenali[sz]|\b(?:after|with|on) a (?:hint|retry)\b/i.test(t)) bad(where, 'tells the learner how help is scored: "' + t.slice(0, 80) + '"');
+    }
     // a tooltip is a label, not a sentence: flag title strings that read as explanations
     for (const m of line.matchAll(/title:\s*'([^']*)'/g)) {
       const t = m[1];
