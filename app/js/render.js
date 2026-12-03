@@ -151,7 +151,7 @@
   // an exercise with calc: false (a rule to apply by hand, such as the index laws) gets a plain number field
   const numMode = (inst) => (inst && inst.calc === false ? 'decimal' : SA.calc && SA.calc.inputMode ? SA.calc.inputMode() : 'decimal');
   // what the calculator writes into a field: decimals to round to, relative tolerance, and % fields (value × 100)
-  const calcAttrs = (inst, dp, tol, pct) => (inst && inst.calc === false ? {} : { 'data-calc': '1', 'data-calc-dp': String(dp == null ? 2 : dp), 'data-calc-rel': tol && tol.rel ? String(tol.rel) : null, 'data-calc-pct': pct ? '1' : null });
+  const calcAttrs = (inst, dp, tol, pct) => (inst && inst.calc === false ? {} : { 'data-calc': '1', 'data-calc-dp': String(dp == null ? 2 : dp), 'data-calc-rel': tol && tol.rel ? String(tol.rel) : null, 'data-calc-pct': pct ? '1' : null, 'data-calc-round': inst && inst.round ? inst.round : null });
 
   /* ---------- numeric ---------- */
   R.numeric = function (c, inst, onChange) {
