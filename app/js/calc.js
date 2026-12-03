@@ -82,7 +82,8 @@
 
   /* ---------- parser: text -> tree ---------- */
   // nodes: num {v,s} | const {v} | var {v} | neg {a} | bin {op,a,b,imp} | pow {a,b} | post {op,a} | fn {f,args,base (a tree)} | par {a}
-  function parse(src, vars) {
+  function parse(src, vars, partial) {
+    const hole = { k: 'hole' };
     const t = lex(src, vars);
     if (!t.length) throw INC;
     let p = 0;
@@ -116,7 +117,7 @@
     function post(a) { while (peek() && peek().t === 'post') a = { k: 'post', op: t[p++].v, a }; return a; }
     function primary() {
       const x = t[p];
-      if (!x) throw INC;
+      if (!x) { if (partial) return hole; throw INC; } // nothing typed yet where a number goes
       p++;
       if (x.t === 'num') return { k: 'num', v: x.v, s: x.s };
       if (x.t === 'var') return { k: 'var', v: x.v };
@@ -126,16 +127,18 @@
         const n = FUNCS[x.v];
         if (peek() && peek().t === 'lp') {
           p++; const args = [];
-          if (!peek()) throw INC;
-          if (peek().t !== 'rp') { args.push(add()); while (peek() && peek().t === 'comma') { p++; args.push(add()); } }
+          if (!peek() && !partial) throw INC;
+          if (peek() && peek().t !== 'rp') { args.push(add()); while (peek() && peek().t === 'comma') { p++; args.push(add()); } }
           let closed = false;
           if (peek() && peek().t === 'rp') { p++; closed = true; } else if (peek()) throw fail('Expected )');
+          if (args.length < n && !closed && partial) while (args.length < n) args.push(hole);
           if (args.length < n) throw (!closed ? INC : fail(x.v + ' needs ' + n + ' numbers, separated by a comma'));
           if (args.length > n) throw fail(x.v + ' takes ' + n + (n === 1 ? ' number' : ' numbers'));
-          return { k: 'fn', f: x.v, args, base: x.base != null ? parse(x.base, vars) : null };
+          return { k: 'fn', f: x.v, args, base: x.base != null ? parse(x.base, vars, partial) : null };
         }
+        if (n === 2 && partial && !peek()) return { k: 'fn', f: x.v, args: [hole, hole], base: null };
         if (n === 2) throw (peek() ? fail(x.v + '(…, …) needs brackets') : INC);
-        return { k: 'fn', f: x.v, args: [post(primary())], base: x.base != null ? parse(x.base, vars) : null }; // sqrt 2, ln 5
+        return { k: 'fn', f: x.v, args: [post(primary())], base: x.base != null ? parse(x.base, vars, partial) : null }; // sqrt 2, ln 5
       }
       if (x.t === 'rp') throw fail('A ) has no matching (');
       if (x.t === 'comma') throw fail('A comma belongs inside root(…, …) or ncr(…, …)');
@@ -302,7 +305,10 @@
           if (L.a.k === 'var') L.name = L.a.v;
           L.tex = tex(L.a) + ' = ' + tex(L.b);
         } else { L.kind = 'expr'; L.t = parse(s, declared); L.names = [...vlist(L.t, new Set())]; L.tex = tex(L.t); }
-      } catch (e) { L.r = e && e.inc ? { ok: false, inc: true } : { ok: false, msg: (e && e.msg) || 'Check this line' }; }
+      } catch (e) {
+        L.r = e && e.inc ? { ok: false, inc: true } : { ok: false, msg: (e && e.msg) || 'Check this line' };
+        if (L.r.inc) L.tex = texSoFar(s, declared); // what has been typed so far, without a result
+      }
     });
     const vars = {}, solved = [];
     const evalIn = (t) => { try { const v = ev(t, { ans: ctx.ans, vars }); return isFinite(v) ? { ok: true, v: Math.abs(v) < 1e-13 ? 0 : v } : { ok: false, msg: 'Too large' }; } catch (e) { return e && e.msg ? { ok: false, msg: e.msg } : { ok: false, inc: true }; } };
@@ -349,6 +355,7 @@
   const sum = (n) => n.k === 'bin' && (n.op === '+' || n.op === '-');
   function tex(n) {
     switch (n.k) {
+      case 'hole': return '';
       case 'num': return n.s.replace(/^\./, '0.');
       case 'const': return n.v === 'pi' ? '\\pi' : n.v === 'e' ? 'e' : '\\mathrm{Ans}';
       case 'var': return n.v.length === 1 ? n.v : '\\mathit{' + n.v + '}';
@@ -374,6 +381,14 @@
       }
     }
     return '';
+  }
+  // an unfinished line typeset up to where it stops: 0.07%* gives 0.07% ×, sqrt( gives an empty root
+  function texSoFar(src, vars) {
+    try {
+      const parts = String(src).split('=');
+      if (parts.length > 2) return null;
+      return parts.map((x, i) => (x.trim() || i ? tex(parse(x, vars, true)) : '')).join(' = ');
+    } catch (e) { return null; }
   }
   function toTex(src, vars) {
     try { const a = assignment(src); if (a) return (a.name.length === 1 ? a.name : '\\mathit{' + a.name + '}') + ' = ' + tex(parse(a.expr, vars)); return tex(parse(src, vars)); } catch (e) { return null; }
