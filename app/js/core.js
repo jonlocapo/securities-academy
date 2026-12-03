@@ -306,8 +306,9 @@
   SA.checkAchievements = (st) => checkAch(st, []);
 
   /* ---------- refresher queue (spaced repetition) ----------
-     A unit at Proficient or better comes due for review after 2, 5, 12, 30 and then 75 days. A first-try correct review
-     moves it to the next interval (and Proficient -> Mastered once a day has passed); a miss sends it back to 2 days
+     A unit at Proficient or better comes due for review after 2, 5, 12, 30 and then 75 days. A first-try correct review of
+     a due unit (from the refresher or a recall item in practice) moves it to the next interval and Proficient -> Mastered;
+     a right answer before it is due changes nothing; a miss sends it back to 2 days
      and Mastered -> Proficient. A Mastered unit left overdue for a whole extra interval fades back to Proficient.
      Fading never locks anything: unlocks only need Proficient. */
   const IV = SA.REVIEW_IV = [2, 5, 12, 30, 75];
@@ -391,8 +392,10 @@
     if (best > S0(st, 'bestCombo')) st.stats.bestCombo = best;
     return { score, events: finish(st, ev, results.filter((x) => x.correct).length) };
   };
+  // a right answer counts as a review only once the unit is due; before that it is practice. A miss always counts.
   function applyReview(st, id, correct, d, ev) {
     const u = U(st, id), b = u.lv;
+    if (correct && !(u.lv >= 3 && d >= lastSeen(u) + ivOf(u))) return;
     if (correct && u.lv === 3 && d > u.pd) u.lv = 4;
     if (!correct && u.lv === 4) u.lv = 3;
     if (u.lv >= 3) { u.ix = correct ? Math.min((u.ix || 0) + 1, IV.length - 1) : 0; u.rv = d; }
@@ -401,7 +404,7 @@
   // one level decision per unit per set: a unit with several items counts as right only if all of them were
   function reviewByUnit(st, results, d, ev) {
     const by = {}; for (const x of results) by[x.unitId] = (by[x.unitId] !== false) && !!x.correct;
-    for (const id of Object.keys(by)) applyReview(st, id, by[id], d, ev);
+    for (const id of Object.keys(by)) { U(st, id).rc = d; applyReview(st, id, by[id], d, ev); } // rc: day last recalled
   }
   // collapse several level events of one unit into its net change, and drop changes that cancel out
   function mergeLevels(ev) {
@@ -443,13 +446,16 @@
   SA.composePractice = function (st, unitId, seed) {
     const r = rng('practice/' + unitId + '/' + seed), u = SA.units[unitId], meta = SA.COURSE.unitMeta[unitId];
     const items = u.exercises.filter((e) => e.template !== 'paper').map((e) => ({ unitId, exId: e.id, seed: r.int(1, 1e9), callback: false }));
-    // recall items: the unit's own callback list first, topped up from any earlier unit the learner has reached (Familiar or
-    // better), so the same one or two units do not come up every time. Distinct units, in a random order.
-    const C = SA.COURSE, at = C.unitIds.indexOf(unitId), own = (meta.callbacks || []).filter((id) => SA.unitLevel(st, id) >= 2);
+    // recall items: from the unit's own callback list and every earlier unit the learner has reached (Familiar or better),
+    // the ones most due for review first (Familiar units, which have no schedule yet, count as due now), then the one
+    // recalled longest ago, then the unit's own list. Distinct units, in a random order.
+    const C = SA.COURSE, at = C.unitIds.indexOf(unitId), d = SA.today(), own = (meta.callbacks || []).filter((id) => SA.unitLevel(st, id) >= 2);
     const more = C.unitIds.filter((id, i) => i < at && own.indexOf(id) < 0 && C.unitMeta[id].built && SA.unitLevel(st, id) >= 2);
-    const nCb = Math.min(own.length + more.length ? Math.max(1, Math.round(items.length / 3)) : 0, 3);
-    const want = []; // the unit's own list counts double, so it is favoured but not the only source
-    r.shuffle(own.concat(own, more)).forEach((id) => { if (want.length < nCb && want.indexOf(id) < 0) want.push(id); });
+    const pool = own.concat(more), nCb = Math.min(pool.length ? Math.max(1, Math.round(items.length / 3)) : 0, 3);
+    const dueIn = (id) => { const x = st.units[id]; return x && x.lv >= 3 ? lastSeen(x) + ivOf(x) - d : 0; };
+    const tie = {}; r.shuffle(pool.slice()).forEach((id, i) => { tie[id] = i; });
+    const rc = (id) => (st.units[id] && st.units[id].rc) || 0;
+    const want = pool.map((id) => [Math.max(0, dueIn(id)), rc(id), own.indexOf(id) < 0 ? 1 : 0, tie[id], id]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || a[3] - b[3]).slice(0, nCb).map((x) => x[4]);
     const cbs = want.map((id) => ({ unitId: id, exId: null, seed: r.int(1, 1e9), callback: true }));
     return r.shuffle(items.concat(cbs)); // callback items have exId:null -> resolve with SA.pickExercise after loading the unit
   };
