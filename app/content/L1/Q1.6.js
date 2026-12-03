@@ -184,7 +184,7 @@ Log returns add. Two successive +10% moves give $\ln 1.10 + \ln 1.10 = 0.1906 = 
         const expr = `\\dfrac{2^{${a}} \\times 3^{${b}}}{5^{${c}}}`;
         return {
           prompt: `Given $\\ln 2 = 0.6931$, $\\ln 3 = 1.0986$ and $\\ln 5 = 1.6094$, use the log rules (not the calculator) to find $\\ln\\left(${expr}\\right)$. (4 dp)`,
-          answer: v, dp: 4, tol: { abs: 0.002 }, unit: '',
+          answer: v, dp: 4, tol: { abs: 0.002 }, unit: '', calc: false,
           hints: ['Product becomes a sum, quotient becomes a difference.', 'Power rule: $\\ln(2^a) = a \\ln 2$.', `Compute ${a}(0.6931) + ${b}(1.0986) − ${c}(1.6094).`],
           solution: `$\\ln(${expr}) = ${a}\\ln 2 + ${b}\\ln 3 - ${c}\\ln 5 = ${f.num(a * L2, 4)} + ${f.num(b * L3, 4)} - ${f.num(c * L5, 4)}$ = **${f.num(v, 4)}**`,
         };
