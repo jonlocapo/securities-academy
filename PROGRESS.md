@@ -140,8 +140,8 @@ Spec: DECISIONS.md. Update this file at the end of every session.
   so the phone keyboard does not appear. Setting settings.calc = auto | off (Profile; 'button' from older saves counts as
   auto), carried in the progress code. Engine test: tools/smoke-calc.js.
 
-- Worksheet (2026-12-03): the input takes several lines (Enter starts a line; Enter on an empty line checks the answer,
-  and the calculator keeps Enter from reaching the exercise otherwise). Lines with "=" are equations in any order:
+- Worksheet (2026-12-03): the input takes several lines (Enter always starts a line; Ctrl+Enter, the Check button or
+  Enter on the field checks the answer; the calculator keeps its keys from reaching the exercise). Symbols button: Σ. Lines with "=" are equations in any order:
   name = expression is worked out directly, the rest are solved together (Gauss-Newton, linear systems exactly, a yield);
   the one line without "=" fills the field. Two answer lines, too few or contradictory equations, many solutions and
   impossible values show "Error" on their line. Letters split into known names (2qpi), otherwise a run is one name (pv).
