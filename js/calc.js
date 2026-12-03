@@ -422,7 +422,9 @@
     if (o.dp == null || !isFinite(o.dp)) return plain(x);
     let dec = Math.max(0, Math.floor(o.dp));
     if (o.rel && x !== 0) dec = Math.max(dec, Math.min(12, 5 - Math.floor(Math.log10(Math.abs(x)))));
-    let s = (x + Math.sign(x) * 1e-12 * Math.max(1, Math.abs(x))).toFixed(dec);
+    const k = Math.pow(10, dec), nudge = 1e-9 * Math.max(1, Math.abs(x));
+    let s = o.round === 'down' ? (Math.floor((x + nudge) * k) / k).toFixed(dec) : o.round === 'up' ? (Math.ceil((x - nudge) * k) / k).toFixed(dec)
+      : (x + Math.sign(x) * 1e-12 * Math.max(1, Math.abs(x))).toFixed(dec);
     if (o.rel && s.indexOf('.') >= 0) s = s.replace(/\.?0+$/, '');
     if (/^-0(\.0*)?$/.test(s)) s = s.slice(1);
     return s;
@@ -473,7 +475,7 @@
   const mode = () => { const st = SA.app && SA.app.state; const m = st && st.settings && st.settings.calc; return m === 'off' ? 'off' : 'auto'; };
   const live = (x) => x && doc.body.contains(x) && !x.disabled;
   const el = (tag, cls, html) => { const x = doc.createElement(tag); if (cls) x.className = cls; if (html != null) x.innerHTML = html; return x; };
-  const fieldOpts = (f) => ({ dp: f && f.getAttribute('data-calc-dp') != null ? Number(f.getAttribute('data-calc-dp')) : null, rel: !!(f && f.getAttribute('data-calc-rel')), pct: !!(f && f.getAttribute('data-calc-pct')) });
+  const fieldOpts = (f) => ({ dp: f && f.getAttribute('data-calc-dp') != null ? Number(f.getAttribute('data-calc-dp')) : null, rel: !!(f && f.getAttribute('data-calc-rel')), pct: !!(f && f.getAttribute('data-calc-pct')), round: f ? f.getAttribute('data-calc-round') : null });
   // touch screens: number fields do not call up the phone keyboard while the calculator is on (the maths keyboard types)
   function inputMode() { return TOUCH && mode() !== 'off' ? 'none' : 'decimal'; }
   const noFocusLoss = (b) => b.addEventListener('mousedown', (ev) => ev.preventDefault());

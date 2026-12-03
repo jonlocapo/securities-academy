@@ -126,6 +126,8 @@ Examples are not all Italian or all EUR. Any generator with money, a person, a c
 - `calc: false`: no calculator on this question's number fields. Use it when the question practises a rule done by hand
   (index laws, log rules), where the calculator would give the answer away. Leave it out when the question practises
   using a calculator key ("Use the ln key").
+- `round: 'down'` or `round: 'up'`: the calculator rounds its result in that direction at `dp`, instead of to the nearest.
+  Use it when the answer is a whole count that must not exceed a limit (the most shares a budget buys) or must reach one.
 
 ### Fields per template
 
