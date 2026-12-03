@@ -39,6 +39,12 @@ const CASES = [
       if (got.field !== want || got.rows !== rows || got.errs !== errs) bad(JSON.stringify(typed) + ' -> ' + JSON.stringify(got) + ', want field ' + JSON.stringify(want) + ', ' + rows + ' rows, ' + errs + ' errors');
     }
   }
+  // an unfinished line is typeset as far as it goes, without a result
+  if (found) {
+    await p.evaluate(() => { const i = document.querySelector('.cq-in'); i.value = '0.07%*'; i.dispatchEvent(new Event('input', { bubbles: true })); });
+    const t = await p.evaluate(() => { const l = document.querySelector('.cq-line'); return { tex: l && l.querySelector('.cq-tex') ? l.querySelector('.cq-tex').textContent : '', val: !!(l && l.querySelector('.cq-val')) }; });
+    if (!/0\.07%.*×/.test(t.tex) || t.val) bad('unfinished "0.07%*" should show 0.07% × and no value: ' + JSON.stringify(t));
+  }
   errors.forEach((e) => bad('page error: ' + e));
   await b.close();
   if (problems) { console.log('E2E CALC: ' + problems + ' problem(s)'); process.exit(1); }
