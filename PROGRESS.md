@@ -140,6 +140,17 @@ Spec: DECISIONS.md. Update this file at the end of every session.
   so the phone keyboard does not appear. Setting settings.calc = auto | off (Profile; 'button' from older saves counts as
   auto), carried in the progress code. Engine test: tools/smoke-calc.js.
 
+- Worksheet (2026-12-03): the input takes several lines (Enter starts a line; Enter on an empty line checks the answer,
+  and the calculator keeps Enter from reaching the exercise otherwise). Lines with "=" are equations in any order:
+  name = expression is worked out directly, the rest are solved together (Gauss-Newton, linear systems exactly, a yield);
+  the one line without "=" fills the field. Two answer lines, too few or contradictory equations, many solutions and
+  impossible values show "Error" on their line. Letters split into known names (2qpi), otherwise a run is one name (pv).
+  log_(1/8)(x) or log_{...}(x) takes any base. Suggestions need two letters and skip names already in use.
+- Placement (2026-12-03): the calculator sits above its field (Shift+Tab from the field reaches it; Tab from the field
+  goes to the next field). While it is open the field is read-only and typing on it goes into the calculation. × or Esc
+  turns the field back into a normal input with a square calculator button under it (skipped by Tab) to reopen it.
+  A click elsewhere closes the suggestion list or guide first, then the calculator.
+
 ## Mobile pass (2026-11-26)
 - Reference device: iPhone 17 (402 x 874 CSS px). viewport-fit=cover with safe-area insets on the header, main
   column, calculator and keyboard. Every route checked at 402 px and 375 px (no horizontal overflow). Skill tree "Layers" has a narrow layout under 600 px
