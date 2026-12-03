@@ -445,7 +445,10 @@
     ['5%', 'per cent (0.05)'], ['Enter', 'check the answer']];
 
   let box = null, inp, prev, sugEl, symEl, tipEl, symBtn, tipBtn, kb = null, kbBody, kbTabs = {}, page = 'num';
-  let target = null, suppress = null, ans = null, sugs = [], sugAt = 0;
+  let target = null, ans = null, sugs = [], sugAt = 0, tabbing = false;
+  // fields whose calculator was closed (× or Esc): they work as normal inputs, with a button below to reopen it
+  const closedFor = new WeakSet(), reopen = new Map();
+  const CALC_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="2.5" y="1.5" width="11" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="4.5" y="3.5" width="7" height="3" fill="currentColor" opacity=".35"/><g fill="currentColor"><circle cx="5.5" cy="9" r=".9"/><circle cx="8" cy="9" r=".9"/><circle cx="10.5" cy="9" r=".9"/><circle cx="5.5" cy="11.8" r=".9"/><circle cx="8" cy="11.8" r=".9"/><circle cx="10.5" cy="11.8" r=".9"/></g></svg>';
   const exprs = new WeakMap(); // what was typed for each field
   const mode = () => { const st = SA.app && SA.app.state; const m = st && st.settings && st.settings.calc; return m === 'off' ? 'off' : 'auto'; };
   const live = (x) => x && doc.body.contains(x) && !x.disabled;
@@ -483,7 +486,9 @@
     symBtn.addEventListener('click', () => { symEl.hidden = !symEl.hidden; symBtn.classList.toggle('on', !symEl.hidden); symBtn.setAttribute('aria-expanded', String(!symEl.hidden)); place(); });
     tipBtn.addEventListener('click', () => toggleTip());
     tx.addEventListener('click', () => toggleTip(false));
-    xBtn.addEventListener('click', () => { const t = target; close(); if (live(t)) { suppress = t; t.focus(); } });
+    xBtn.addEventListener('click', () => dismiss());
+    // in an overlay, Tab from the last button goes on to the field, as it would in the page flow
+    xBtn.addEventListener('keydown', (ev) => { if (ev.key === 'Tab' && !ev.shiftKey && box.classList.contains('cq-float') && live(target)) { ev.preventDefault(); target.focus(); } });
     inp.addEventListener('input', changed);
     inp.addEventListener('keydown', onKey);
     inp.addEventListener('click', () => suggestNow());
@@ -575,7 +580,7 @@
       ev.preventDefault();
       if (sugs.length) { hideSug(); return; }
       if (!tipEl.hidden) { toggleTip(false); return; }
-      const t = target; close(); if (live(t)) { suppress = t; t.focus(); } return;
+      dismiss(); return;
     }
     if (ev.key === 'Enter') { if (onEmptyLine()) { ev.preventDefault(); submit(); } } // otherwise a new line
   }
@@ -618,57 +623,84 @@
 
 
   /* ---------- open, place, close ---------- */
-  // a standalone number answer gets the calculator in the page flow, under its row; fields inside tables, sentences and
-  // journal lines get it as an overlay under the field. Either way its input lines up with the field's left edge.
+  // the calculator sits before the field it fills: above a standalone number answer, in the page flow (so Shift+Tab from
+  // the field reaches it), and as an overlay above fields inside tables, sentences and journal lines. Its input lines up
+  // with the field's left edge. While it is open the field only shows its result; typing there goes to the calculation.
   function place() {
-    if (!box || box.hidden || !target) return;
-    if (box.classList.contains('cq-float')) {
+    if (box && !box.hidden && target && box.classList.contains('cq-float')) {
       const r = target.getBoundingClientRect(), vw = doc.documentElement.clientWidth, W = Math.min(640, vw - 16);
       const left = Math.max(8, Math.min(r.left - 9.5, vw - W - 8));
-      box.style.left = (left + root.scrollX) + 'px'; box.style.top = (r.bottom + root.scrollY + 8) + 'px'; box.style.width = W + 'px';
+      box.style.left = (left + root.scrollX) + 'px'; box.style.width = W + 'px';
+      box.style.top = Math.max(root.scrollY + 8, r.top + root.scrollY - box.offsetHeight - 8) + 'px';
     }
+    reopen.forEach((b, f) => { if (b.classList.contains('cq-open-float')) { const r = f.getBoundingClientRect(); b.style.left = (r.left + root.scrollX) + 'px'; b.style.top = (r.bottom + root.scrollY + 6) + 'px'; } });
     if (kb && !kb.hidden) doc.body.style.paddingBottom = (kb.offsetHeight + 16) + 'px';
   }
-  function open(f) {
+  function open(f, focusCalc) {
     if (mode() === 'off' || !live(f)) return;
     if (!box) build();
-    if (target && target !== f) target.classList.remove('calc-target');
-    target = f; f.classList.add('calc-target');
+    if (target && target !== f) release(target);
+    target = f; f.classList.add('calc-target'); f.readOnly = true;
+    if (TOUCH) f.setAttribute('inputmode', 'none');
     const row = f.classList.contains('num-input') && f.closest('.num-row');
-    if (row) { box.classList.remove('cq-float'); box.style.left = box.style.top = box.style.width = ''; row.after(box); }
+    if (row) { box.classList.remove('cq-float'); box.style.left = box.style.top = box.style.width = ''; row.before(box); }
     else { box.classList.add('cq-float'); doc.body.appendChild(box); }
     box.hidden = false;
     inp.value = exprs.get(f) || '';
     toggleTip(false); hideSug();
     if (kb) kb.hidden = false;
     changed();
-    if (!TOUCH) setTimeout(() => { if (target === f) { inp.focus({ preventScroll: true }); inp.setSelectionRange(inp.value.length, inp.value.length); hideSug(); } }, 0);
+    if (focusCalc && !TOUCH) setTimeout(() => { if (target === f) { inp.focus({ preventScroll: true }); inp.setSelectionRange(inp.value.length, inp.value.length); hideSug(); } }, 0);
     root.requestAnimationFrame(inView);
   }
-  function inView() { // keep the line in view (on phones, above the docked keyboard)
-    if (!box || box.hidden) return;
-    const b = box.getBoundingClientRect(), limit = kb && !kb.hidden ? kb.getBoundingClientRect().top : root.innerHeight;
-    if (b.bottom > limit - 8) root.scrollBy(0, b.bottom - limit + 16);
+  function inView() { // keep the calculator and its field in view (on phones, above the docked keyboard)
+    if (!box || box.hidden || !target) return;
+    const b = box.getBoundingClientRect(), f = target.getBoundingClientRect(), limit = kb && !kb.hidden ? kb.getBoundingClientRect().top : root.innerHeight;
+    const bottom = Math.max(b.bottom, f.bottom), top = Math.min(b.top, f.top);
+    if (bottom > limit - 8) root.scrollBy(0, Math.min(bottom - limit + 16, top - 8));
+    else if (top < 0) root.scrollBy(0, top - 8);
   }
+  function release(f) { f.classList.remove('calc-target'); f.readOnly = false; }
+  // hide the calculator (a click elsewhere, another field); the field opens it again when it is next used
   function close() {
     if (!box || box.hidden) return;
     const r = sheet(inp.value, { ans }).value; if (r && r.ok) ans = r.v;
     box.hidden = true; if (kb) kb.hidden = true; doc.body.style.paddingBottom = '';
-    if (target) target.classList.remove('calc-target');
+    if (target) release(target);
     target = null; hideSug();
   }
-  SA.calc = { open: (f) => open(f), close, inputMode, sync: () => { if (mode() === 'off') close(); } };
+  // × or Esc: the field goes back to being a normal input, with a calculator button below it
+  function dismiss() {
+    const f = target; close();
+    if (!live(f)) return;
+    closedFor.add(f);
+    if (TOUCH) f.setAttribute('inputmode', 'decimal');
+    const b = el('button', 'cq-btn cq-open', CALC_ICON); b.type = 'button'; b.tabIndex = -1; b.setAttribute('aria-label', 'Open calculator');
+    b.addEventListener('click', () => { closedFor.delete(f); b.remove(); reopen.delete(f); open(f, true); });
+    const row = f.classList.contains('num-input') && f.closest('.num-row');
+    if (row) row.after(b); else { b.classList.add('cq-open-float'); doc.body.appendChild(b); }
+    reopen.set(f, b); place();
+    f.focus();
+  }
+  SA.calc = { open: (f) => open(f, true), close, inputMode, sync: () => { if (mode() === 'off') close(); } };
 
   function init() {
+    // Tab moves between fields as usual; a field reached by Tab keeps the focus (Shift+Tab goes back into its calculator)
+    doc.addEventListener('keydown', (ev) => { if (ev.key === 'Tab') { tabbing = true; setTimeout(() => { tabbing = false; }, 0); } }, true);
     doc.addEventListener('focusin', (ev) => {
       const t = ev.target;
-      if (!t || !t.matches || !t.matches('input[data-calc]')) return;
-      if (suppress === t) return; // closed with × or Esc: typing goes into the field itself
-      if (t !== target || !box || box.hidden) open(t);
-      else if (!TOUCH) setTimeout(() => { if (target === t) inp.focus({ preventScroll: true }); }, 0); // typing goes to the calculation
+      if (!t || !t.matches || !t.matches('input[data-calc]') || closedFor.has(t)) return;
+      if (t !== target || !box || box.hidden) open(t, !tabbing);
+      else if (!tabbing && !TOUCH) setTimeout(() => { if (target === t) inp.focus({ preventScroll: true }); }, 0); // a click on the field: the calculation
     });
-    doc.addEventListener('focusout', (ev) => { if (ev.target === suppress) suppress = null; });
-    // a click anywhere else closes it
+    doc.addEventListener('keydown', (ev) => {
+      const t = ev.target;
+      if (!box || box.hidden || t !== target) return;
+      if (ev.key === 'Tab' && ev.shiftKey) { ev.preventDefault(); inp.focus(); return; } // back into the calculator
+      // typing on the field while the calculator is open goes into the calculation
+      if (ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !TOUCH) { ev.preventDefault(); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); insert(ev.key); }
+    });
+    // a click elsewhere closes what is open on top first (suggestions, the guide), then the calculator
     doc.addEventListener('pointerdown', (ev) => {
       if (!box || box.hidden) return;
       const t = ev.target;
@@ -679,10 +711,12 @@
     }, true);
     // the field was marked or removed, or the page changed
     let queued = false;
-    new root.MutationObserver(() => { if (queued) return; queued = true; root.requestAnimationFrame(() => { queued = false; if (target && !live(target)) close(); }); })
-      .observe(doc.getElementById('app') || doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
+    new root.MutationObserver(() => {
+      if (queued) return; queued = true;
+      root.requestAnimationFrame(() => { queued = false; if (target && !live(target)) close(); reopen.forEach((b, f) => { if (!live(f)) { b.remove(); reopen.delete(f); } }); });
+    }).observe(doc.getElementById('app') || doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
     root.addEventListener('resize', place);
-    root.addEventListener('hashchange', close);
+    root.addEventListener('hashchange', () => { close(); reopen.forEach((b) => b.remove()); reopen.clear(); });
   }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
 })(typeof globalThis !== 'undefined' ? globalThis : this);
