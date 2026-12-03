@@ -601,14 +601,15 @@
       const row = el('div', 'cq-line'), r = L.r || { ok: false, inc: true };
       row.appendChild(el('span', 'cq-arrow', '↳'));
       if (L.tex != null) { const m = el('span', 'cq-tex'); try { if (root.katex) root.katex.render(L.tex, m, { throwOnError: false }); else m.textContent = L.src; } catch (e) { m.textContent = L.src; } row.appendChild(m); }
-      if (r.ok) { const v = el('span', 'cq-val'), t = show(r.v, 7); v.textContent = '= ' + t + (Math.abs(Number(t.replace(/,/g, '')) - r.v) > 1e-12 * Math.max(1, Math.abs(r.v)) ? '…' : ''); row.appendChild(v); }
-      else if (!r.inc) row.appendChild(el('span', 'cq-err', 'Error'));
+      // an equation that was solved (2x + y = 3) has no value of its own to show
+      if (r.ok && r.v != null) { const v = el('span', 'cq-val'), t = show(r.v, 7); v.textContent = '= ' + t + (Math.abs(Number(t.replace(/,/g, '')) - r.v) > 1e-12 * Math.max(1, Math.abs(r.v)) ? '…' : ''); row.appendChild(v); }
+      else if (!r.ok && !r.inc) row.appendChild(el('span', 'cq-err', 'Error'));
       else if (L.tex == null) row.appendChild(el('span', 'cq-wait', '…'));
       prev.appendChild(row);
     });
     // the field takes the line that is not a definition; with none, or nothing typed, it is empty
     if (live(target)) {
-      const v = res.value, s = v && v.ok ? output(v.v, fieldOpts(target)) : (res.main < 0 ? '' : null);
+      const v = res.value, s = v && v.ok ? output(v.v, fieldOpts(target)) : res.main < 0 || (v && !v.inc) ? '' : null; // an error empties it; a line still being typed leaves it
       if (s != null && target.value !== s) { target.value = s; target.dispatchEvent(new Event('input', { bubbles: true })); }
     }
     place();
