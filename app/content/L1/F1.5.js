@@ -101,6 +101,27 @@ When inflation exceeds the nominal return the real return is negative. The inves
 
 Yearly returns multiply. A fund returns -20% in year 1 and +20% in year 2. The arithmetic average is 0%, yet EUR 100 becomes $100 \times 0.80 \times 1.20 = \text{EUR } 96$. The gain in year 2 applies to a smaller base. To recover from a loss of 20% the fund needs a gain of 25%. The order of the two returns does not change the result.
 
+~~~figure
+{
+  "type": "plot",
+  "x": [-0.3, 2.6],
+  "y": [60, 120],
+  "xticks": [0, 1, 2],
+  "xnames": {"0": "Start", "1": "Year 1", "2": "Year 2"},
+  "yticks": 10,
+  "ylabel": "EUR",
+  "h": 220,
+  "series": [
+    {"points": [[0, 100], [2, 100]], "tone": 2, "dash": true, "label": "Average return 0%", "at": 1, "pos": "n"},
+    {"points": [[0, 100], [1, 80], [2, 96]], "dots": true, "tone": 1}
+  ],
+  "marks": [
+    {"x": 1, "y": 80, "label": "80 (−20%)", "pos": "s", "dot": false},
+    {"x": 2, "y": 96, "label": "96 (+20%)", "pos": "e", "dot": false}
+  ]
+}
+~~~
+
 The **arithmetic average** is the sum of the returns divided by their number. The **geometric average** is the constant yearly rate that compounds to the same final value:
 
 $$1 + \bar r_{geo} = \big[(1+r_1)(1+r_2)\cdots(1+r_n)\big]^{1/n}$$
@@ -138,6 +159,31 @@ A **time-weighted return (TWR)** values the portfolio at each external cash flow
 > The **TWR** ignores the cash added: $1.10 \times 0.90 - 1 = -1.0\%$ over two years, or $0.99^{1/2} - 1 = -0.5\%$ a year.
 >
 > The **MWR** is the yearly rate that reproduces the investor's cash flows. With $x = 1 + \text{MWR}$, $1{,}000x^2 + 1{,}000x = 1{,}890$, so $x^2 + x - 1.89 = 0$. The quadratic formula gives $x = (-1 + \sqrt{1 + 7.56})/2 = 0.9629$ and MWR $= -3.7\%$ a year.
+
+~~~figure
+{
+  "type": "plot",
+  "x": [-0.3, 2.3],
+  "y": [0, 2500],
+  "xticks": [0, 1, 2],
+  "xnames": {"0": "Start", "1": "End of year 1", "2": "End of year 2"},
+  "yticks": 500,
+  "ylabel": "Portfolio (EUR)",
+  "h": 230,
+  "series": [
+    {"points": [[0, 1000], [1, 1100], [1, 2100], [2, 1890]], "dots": true, "tone": 1}
+  ],
+  "notes": [
+    {"x": 0.5, "y": 1280, "text": "+10%"},
+    {"x": 1.55, "y": 2240, "text": "−10%"},
+    {"x": 1.08, "y": 1600, "text": "+1,000 added", "anchor": "start"}
+  ],
+  "marks": [
+    {"x": 0, "y": 1000, "label": "1,000", "pos": "se", "dot": false},
+    {"x": 2, "y": 1890, "label": "1,890", "pos": "s", "dot": false}
+  ]
+}
+~~~
 
 The manager lost 1% over the two years and the investor lost more, because the extra EUR 1,000 was exposed to the losing year. In money terms the investor lost EUR 110 on EUR 2,000 paid in.
 

@@ -55,6 +55,26 @@ Three kinds of party appear around every security:
 
 Direct finance through securities lets an issuer reach many investors and lets each investor hold a small, diversified part of many issues. Intermediaries reduce the cost of finding a counterparty and of checking and settling a trade.
 
+~~~figure
+{
+  "type": "flow",
+  "cols": 1,
+  "rows": 3,
+  "rowH": 70,
+  "nodes": [
+    {"id": "inv", "label": "Investors", "sub": "funds, insurers, private clients", "col": 0, "row": 0},
+    {"id": "mid", "label": "Intermediaries", "sub": "brokers, banks, exchanges", "col": 0, "row": 1, "tone": 2},
+    {"id": "iss", "label": "Issuer", "sub": "company, government, bank", "col": 0, "row": 2, "tone": 1}
+  ],
+  "edges": [
+    {"from": "inv", "to": "mid", "label": "money", "offset": 40, "side": "w"},
+    {"from": "mid", "to": "iss", "label": "money", "offset": 40, "side": "w"},
+    {"from": "iss", "to": "mid", "label": "securities", "offset": 40, "side": "e"},
+    {"from": "mid", "to": "inv", "label": "securities", "offset": 40, "side": "e"}
+  ]
+}
+~~~
+
 > [!warning]
 > "Investor" does not mean "private individual". In Europe most listed shares and bonds are held by institutions such as funds, insurers and pension schemes.`,
     },
@@ -69,6 +89,24 @@ The **secondary market** is where existing securities change hands between inves
 > A company raises **GBP 50,000,000** by issuing 5,000,000 new shares at GBP 10 (primary market).
 > Later an investor sells 1,000 of those shares to another investor on an exchange at GBP 11.20, so GBP 11,200 changes hands (secondary market).
 > The company's cash is unchanged by the second trade.
+
+~~~figure
+{
+  "type": "flow",
+  "cols": 3,
+  "rows": 2,
+  "rowH": 86,
+  "nodes": [
+    {"id": "co", "label": "Company", "sub": "issuer", "col": 0, "row": 0, "tone": 1},
+    {"id": "a", "label": "Investor A", "col": 2, "row": 0},
+    {"id": "b", "label": "Investor B", "col": 2, "row": 1}
+  ],
+  "edges": [
+    {"from": "co", "to": "a", "both": true, "label": "Primary: new shares at GBP 10", "side": "n"},
+    {"from": "a", "to": "b", "both": true, "label": "Secondary: GBP 11.20 a share,\nthe company gets nothing", "side": "w"}
+  ]
+}
+~~~
 
 The two markets depend on each other. Investors are willing to buy new issues because they can sell later, and a liquid secondary market lowers the cost of raising capital.`,
     },

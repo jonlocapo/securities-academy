@@ -56,6 +56,20 @@ SA.unit({
   - `> [!warning]`
   - `> [!eu]`, `> [!us]`, `> [!uk]`, `> [!ch]` and `> [!asia]` for jurisdiction boxes
   - `> [!recall] Q1.3` for a callback to an earlier unit (the engine links it)
+- Figures: a block fenced by `~~~figure` and `~~~` holds one JSON object and draws an SVG (`app/js/figure.js`).
+  - Add one wherever a picture shows the idea better than words: a function's shape, cash flows over time,
+    a ranking, who pays whom, a probability tree, a balance sheet. Put it inside the card's string, after the text it illustrates.
+  - The card's string must be a `String.raw` template literal, so `\n` in a label stays a line break inside the JSON.
+  - `type: "plot"`: `x`, `y` ranges; `xticks`/`yticks` (a step, a list, or `[]` to hide); `xnames` (tick value to name);
+    `xlabel`, `ylabel`, `logy`, `h`; `series` with `f` (a calculator expression in `x`), `points` or `bars` (`[x, top, bottom]`),
+    and `label`, `at`, `pos` (`n`, `s`, `e`, `w`, `ne`, `nw`, `se`, `sw`), `tone` (1 accent, 2 ink, 3 copper), `dash`, `dots`,
+    `area`, `from`, `to`; `hlines` and `vlines` (`label`, `row`); `marks` (`x`, `y`, `label`, `pos`, `dot: false`); `notes` (`x`, `y`, `text`, `anchor`, `tone`).
+  - `type: "timeline"`: `n` periods, `labels`, `unit`; `flows` (`at`, `amount`, `dir: "out"`, `tone`); `points` (`at`, `label`); `arcs` (`from`, `to`, `label`, `level`).
+  - `type: "flow"`: `nodes` (`id`, `label`, `sub`, `col`, `row`, `tone`); `edges` (`from`, `to`, `label`, `both`, `dash`, `side`); `cols`, `rows`, `rowH`.
+  - `type: "stack"` (a ranking, first at the top): `items` (`label`, `sub`, `tone`), `top`, `bottom`.
+  - `type: "tree"`: `root`, `branches` (`label`, `node`, `end`, `children`), `endLabel`.
+  - `type: "balance"`: `left` and `right`, each `{ title, items: [{ label, value, tone }] }`.
+  - Labels are plain text for the learner, like the rest of the card. Check the drawing at phone width: labels must not sit on lines or on each other.
 - Pedagogy:
   - Order the cards: concrete case → idea → formula → worked example with real EUR numbers → pitfalls.
   - Each card should take about 1–3 minutes to read.

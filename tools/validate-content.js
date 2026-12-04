@@ -4,10 +4,12 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
-const ctx = vm.createContext({ console });
+const ctx = vm.createContext({ console, innerWidth: 402 });
 const runFile = (p) => vm.runInContext(fs.readFileSync(p, 'utf8'), ctx, { filename: p });
 runFile(path.join(ROOT, 'app/js/core.js'));
 runFile(path.join(ROOT, 'app/content/index.js'));
+runFile(path.join(ROOT, 'app/js/calc.js'));
+runFile(path.join(ROOT, 'app/js/figure.js'));
 const SA = ctx.SA;
 const SEEDS = 50;
 let problems = 0;
@@ -46,6 +48,15 @@ for (const file of files) {
     checkText(id + ' card ' + k, c.md); checkStyle(id + ' card ' + k, c.md);
     if (((c.md.match(/\$/g) || []).length - (c.md.match(/\\\$/g) || []).length) % 2) bad(id + ' card ' + k, 'unbalanced $ math delimiters');
     if (c.check) checkInstance(id + ' card ' + k + ' check', Object.assign({}, c.check), true);
+    // figures: every ~~~figure block parses and draws, at phone and desktop widths
+    for (const m of c.md.matchAll(/^(~~~|```)figure\n([\s\S]*?)\n\1\s*$/gm)) {
+      for (const wdt of [402, 760]) {
+        ctx.innerWidth = wdt;
+        try { const svg = SA.figure.svg(m[2]); if (!/^<svg/.test(svg) || /NaN|undefined|Infinity/.test(svg)) bad(id + ' card ' + k, 'figure draws NaN/undefined at width ' + wdt); }
+        catch (e) { bad(id + ' card ' + k, 'figure: ' + e.message); break; }
+      }
+    }
+    if (/^(~~~|```)figure/m.test(c.md) && !/^(~~~|```)figure\n[\s\S]*?\n(~~~|```)\s*$/m.test(c.md)) bad(id + ' card ' + k, 'unclosed figure fence');
   });
   // exercises
   const syl = loadSyllabusUnit(level, id);

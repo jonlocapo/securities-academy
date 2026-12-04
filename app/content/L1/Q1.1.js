@@ -61,6 +61,29 @@ A fund falls 20% and then rises 25%: $0.80 \times 1.25 = 1.00$, which returns it
 
 A fund falls 20% and then rises 20%: $0.80 \times 1.20 = 0.96$, which leaves it 4% below the starting value.
 
+~~~figure
+{
+  "type": "plot",
+  "x": [-0.6, 2.6],
+  "y": [0, 120],
+  "xticks": [0, 1, 2],
+  "xnames": {"0": "Start", "1": "After −20%", "2": "After +20%"},
+  "yticks": 20,
+  "h": 220,
+  "series": [
+    {"bars": [[0, 100], [1, 80], [2, 96]], "width": 0.5, "tone": 1}
+  ],
+  "hlines": [
+    {"y": 100}
+  ],
+  "notes": [
+    {"x": 0, "y": 107, "text": "100"},
+    {"x": 1, "y": 87, "text": "80"},
+    {"x": 2, "y": 104, "text": "96"}
+  ]
+}
+~~~
+
 For several changes $r_1, r_2, r_3$:
 
 $$1 + r_{\text{total}} = (1 + r_1)(1 + r_2)(1 + r_3)$$

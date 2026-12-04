@@ -52,7 +52,7 @@
   const isHead = (l) => /^#{1,3}\s+/.test(l);
   function startsBlock(lines, i) {
     const l = lines[i], t = l.trim();
-    return isHead(l) || /^\s*>/.test(l) || isUl(l) || isOl(l) || t.indexOf('$$') === 0 || isRule(t) || (t[0] === '|' && i + 1 < lines.length && isSep(lines[i + 1]));
+    return isHead(l) || /^(?:```|~~~)/.test(t) || /^\s*>/.test(l) || isUl(l) || isOl(l) || t.indexOf('$$') === 0 || isRule(t) || (t[0] === '|' && i + 1 < lines.length && isSep(lines[i + 1]));
   }
 
   function callout(type, arg, bodyLines) {
@@ -84,6 +84,11 @@
           if (i < lines.length) { buf.push(lines[i].slice(0, lines[i].indexOf('$$'))); i++; }
           out.push('<div class="math-block">' + mathHtml(buf.join('\n').trim(), true) + '</div>'); continue;
         }
+      }
+      if (/^(?:```|~~~)figure\s*$/.test(t)) { // a graph or diagram (js/figure.js)
+        const fence = t.slice(0, 3), buf = []; i++;
+        while (i < lines.length && lines[i].trim() !== fence) { buf.push(lines[i]); i++; }
+        i++; out.push(SA.figure ? SA.figure.html(buf.join('\n')) : ''); continue;
       }
       if ((m = /^(#{1,3})\s+(.*)$/.exec(t))) { const lv = Math.max(2, m[1].length); out.push('<h' + lv + '>' + inline(m[2]) + '</h' + lv + '>'); i++; continue; }
       if (isRule(t)) { out.push('<hr>'); i++; continue; }

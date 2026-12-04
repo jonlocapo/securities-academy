@@ -79,6 +79,26 @@ An **outlier** is a value far from the rest. The mean uses every value in its su
 > Mean $= 90{,}000/7 =$ EUR 12,857. Median $=$ EUR 5,000.
 > Six of the seven people received at most EUR 6,000, so the mean does not describe a typical case.
 
+~~~figure
+{
+  "type": "plot",
+  "x": [0, 65000],
+  "y": [0, 2],
+  "xticks": 10000,
+  "yticks": [],
+  "h": 160,
+  "xlabel": "Bonus (EUR)",
+  "yaxis": "left",
+  "series": [
+    {"points": [[4000, 0.8], [4500, 0.8], [5000, 0.8], [5000, 1.25], [5500, 0.8], [6000, 0.8], [60000, 0.8]], "line": false, "tone": 1}
+  ],
+  "vlines": [
+    {"x": 5000, "label": "Median 5,000"},
+    {"x": 12857, "label": "Mean 12,857", "row": 1}
+  ]
+}
+~~~
+
 The median is called **robust** because outliers hardly affect it. The mean is sensitive to them.
 
 - For roughly symmetric data without outliers, the mean and median agree and the mean is used.
@@ -106,6 +126,22 @@ A table of 200 returns is hard to read. A **histogram** groups the values into *
 >
 > The tallest bar is "0% to < 1%". This is the **modal bin**, the nearest equivalent of a mode for continuous data.
 
+~~~figure
+{
+  "type": "plot",
+  "x": [-3, 3],
+  "y": [0, 8],
+  "xticks": 1,
+  "yticks": 1,
+  "xlabel": "Daily return (%)",
+  "ylabel": "Frequency",
+  "yaxis": "left",
+  "series": [
+    {"bars": [[-2.5, 1], [-1.5, 3], [-0.5, 5], [0.5, 7], [1.5, 3], [2.5, 1]], "width": 0.96, "tone": 1}
+  ]
+}
+~~~
+
 Dividing each frequency by the total gives the relative frequency, and these add up to 100%. Bins should be wide enough to show a pattern and narrow enough to keep detail.`,
     },
     {
@@ -119,6 +155,26 @@ The outline of a histogram shows the risk profile of the data.
 | **Right-skewed** | Long tail of large gains, mean above median | Occasional large gains with modest typical outcomes |
 | **Left-skewed** | Long tail of large losses, mean below median | Frequent small gains and rare large losses |
 | **Fat tails** | More extreme values on both sides than a bell curve gives | Crashes and spikes occur more often than a simple model expects |
+
+~~~figure
+{
+  "type": "plot",
+  "x": [-7, 4.5],
+  "y": [0, 0.3],
+  "xticks": [],
+  "yticks": [],
+  "xlabel": "Return",
+  "yaxis": "left",
+  "h": 200,
+  "series": [
+    {"f": "exp(-x^2/6)/sqrt(6pi)", "label": "Symmetric", "at": 2.2, "pos": "ne", "tone": 2, "dash": true},
+    {"f": "(3-x)^2*exp(x-3)/2", "to": 3, "label": "Left-skewed", "at": 1, "pos": "n", "tone": 1}
+  ],
+  "notes": [
+    {"x": -4.8, "y": 0.075, "text": "long tail of losses"}
+  ]
+}
+~~~
 
 Many income-generating strategies, including some structured products, show steady results most of the time and a rare large loss. A histogram reveals this where the headline average does not.
 

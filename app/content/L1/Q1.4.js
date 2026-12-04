@@ -56,7 +56,32 @@ A positive slope gives an increasing function (the graph rises from left to righ
 > [!example]
 > An account costs EUR 6 a month plus EUR 0.50 per trade. The cost of $x$ trades is $f(x) = 0.50\,x + 6$.
 > Slope: EUR 0.50 per trade. Intercept: EUR 6, paid even with no trades.
-> From a table, $f(2) = 7$ and $f(10) = 11$, so $m = (11 - 7)/(10 - 2) = 4/8 = 0.50$.`,
+> From a table, $f(2) = 7$ and $f(10) = 11$, so $m = (11 - 7)/(10 - 2) = 4/8 = 0.50$.
+
+~~~figure
+{
+  "type": "plot",
+  "x": [0, 12],
+  "y": [0, 14],
+  "xticks": 2,
+  "yticks": 2,
+  "xlabel": "Trades (x)",
+  "ylabel": "Cost (EUR)",
+  "series": [
+    {"f": "0.5x+6", "label": "f(x) = 0.50x + 6", "at": 11, "pos": "nw", "tone": 1},
+    {"points": [[2, 7], [10, 7], [10, 11]], "tone": 3, "dash": true}
+  ],
+  "marks": [
+    {"x": 0, "y": 6, "label": "Intercept 6", "pos": "se"},
+    {"x": 2, "y": 7},
+    {"x": 10, "y": 11}
+  ],
+  "notes": [
+    {"x": 6, "y": 6.2, "text": "run: 8 trades"},
+    {"x": 10.3, "y": 9, "text": "rise: EUR 4", "anchor": "start"}
+  ]
+}
+~~~`,
       check: {
         template: 'mcq',
         prompt: 'A fee is $f(x) = 0.002\\,x + 8$ with $x$ the notional in EUR. What does the number 8 mean?',
@@ -95,6 +120,25 @@ Broker A charges $f_A(N) = 4 + 0.0005\,N$. Broker B charges $f_B(N) = 0.001\,N$ 
 
 At $N = 8{,}000$ both give EUR 8. Below this size B is cheaper, because its fixed part is lower. Above it A is cheaper, because its slope is lower.
 
+~~~figure
+{
+  "type": "plot",
+  "x": [0, 16000],
+  "y": [0, 16],
+  "xticks": 4000,
+  "yticks": 4,
+  "xlabel": "Notional N (EUR)",
+  "ylabel": "Fee (EUR)",
+  "series": [
+    {"f": "4+0.0005x", "label": "Broker A", "at": 14000, "pos": "s", "tone": 1},
+    {"f": "0.001x", "label": "Broker B", "at": 11000, "pos": "nw", "tone": 2}
+  ],
+  "marks": [
+    {"x": 8000, "y": 8, "label": "N = 8,000: both EUR 8", "pos": "se"}
+  ]
+}
+~~~
+
 > [!tip]
 > To compare two pricing schemes, compare the fixed parts, compare the slopes and find where the schemes cross.`,
     },
@@ -116,6 +160,26 @@ The rule changes where the two pieces are equal. For the minimum fee, $5 = 0.001
 
 The graph is flat at 5 up to EUR 5,000 and then rises with slope 0.001. A capped fee has the opposite shape: it rises and then becomes flat. A tiered schedule, with a different rate for each band of notional, has a kink at each band boundary.
 
+~~~figure
+{
+  "type": "plot",
+  "x": [0, 30000],
+  "y": [0, 35],
+  "xticks": 5000,
+  "yticks": 5,
+  "xlabel": "Notional N (EUR)",
+  "ylabel": "Fee (EUR)",
+  "series": [
+    {"points": [[0, 0], [5000, 5]], "tone": 2, "dash": true},
+    {"points": [[5000, 5], [30000, 5]], "tone": 2, "dash": true},
+    {"points": [[0, 5], [5000, 5], [30000, 30]], "label": "max(5, 0.001N)", "at": 21000, "pos": "nw", "tone": 1}
+  ],
+  "marks": [
+    {"x": 5000, "y": 5, "label": "5,000", "pos": "se"}
+  ]
+}
+~~~
+
 > [!eu]
 > Many EU retail brokers charge a minimum ticket fee plus a percentage, sometimes with a maximum per order.`,
     },
@@ -135,6 +199,27 @@ A cost model gives an example. Very small orders carry a high fixed cost per uni
 > Vertex: $q^* = -(-24)/(2 \times 2) = 24/4 = 6$.
 > Minimum cost: $C(6) = 2 \times 36 - 144 + 100 =$ **28**.
 > A neighbouring value is higher: $C(5) = 50 - 120 + 100 = 30$.
+
+~~~figure
+{
+  "type": "plot",
+  "x": [0, 12],
+  "y": [0, 110],
+  "xticks": 2,
+  "yticks": 20,
+  "xlabel": "Order size q (lots)",
+  "ylabel": "Cost",
+  "series": [
+    {"f": "2x^2-24x+100", "label": "C(q) = 2q² − 24q + 100", "at": 11, "pos": "w", "tone": 1}
+  ],
+  "vlines": [
+    {"x": 6}
+  ],
+  "marks": [
+    {"x": 6, "y": 28, "label": "Vertex (6, 28)", "pos": "se"}
+  ]
+}
+~~~
 
 > [!warning]
 > $(x+3)^2$ equals $x^2 + 6x + 9$, not $x^2 + 9$. The whole bracket is squared.`,

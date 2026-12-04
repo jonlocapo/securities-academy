@@ -33,6 +33,14 @@ $$\text{Assets} = \text{Liabilities} + \text{Equity}$$
 
 With numbers: $100{,}000 = 5{,}000 + 95{,}000$. This is the **accounting equation**. It holds at every moment because equity is defined as assets minus liabilities.
 
+~~~figure
+{
+  "type": "balance",
+  "left": {"title": "Assets 100,000", "items": [{"label": "Cash 20,000", "value": 20000}, {"label": "Shares 80,000", "value": 80000}]},
+  "right": {"title": "Liabilities + equity 100,000", "items": [{"label": "Owed 5,000", "value": 5000, "tone": 2}, {"label": "Equity 95,000", "value": 95000, "tone": 1}]}
+}
+~~~
+
 > [!recall] P1.4
 > A fund's NAV is the same quantity. Rearranged, the accounting equation gives $\text{Equity} = \text{Assets} - \text{Liabilities}$, and net asset value is the equity of the fund.`,
       check: {

@@ -29,6 +29,21 @@ The annual coupon is the coupon rate times par. Bonds with one to five years to 
 > [!example]
 > A EUR 1,000 bond pays a 3% coupon and matures in 5 years. Its cash flows are EUR 30 at the end of each of years 1 to 5, plus EUR 1,000 at the end of year 5. A **zero-coupon bond** pays no coupon. The holder earns interest by buying below par, and the interest is the difference between par and the price paid.
 
+~~~figure
+{
+  "type": "timeline",
+  "n": 5,
+  "unit": "Years",
+  "flows": [
+    {"at": 1, "amount": "30"},
+    {"at": 2, "amount": "30"},
+    {"at": 3, "amount": "30"},
+    {"at": 4, "amount": "30"},
+    {"at": 5, "amount": "30 + 1,000", "len": 66}
+  ]
+}
+~~~
+
 A **floating-rate bond** resets its coupon periodically as a reference rate plus a margin. If the reference rate is 2.8% and the margin is 150 bp, the coupon for the period is 4.3%.
 
 > [!eu]
@@ -79,6 +94,31 @@ The coupon is fixed, so only the price can adjust to bring the bond's return in 
 | Coupon above required yield | Above par | Premium bond |
 
 A 3% bond is less attractive when new bonds pay 5%, so buyers pay less than par for it. If market yields fall to 2%, the 3% coupon is attractive and buyers pay more than par. If yields do not change, the price of a discount or premium bond moves gradually towards par as maturity approaches.
+
+~~~figure
+{
+  "type": "plot",
+  "x": [0, 8],
+  "y": [780, 1180],
+  "xticks": 1,
+  "yticks": 100,
+  "xlabel": "Market yield (%)",
+  "ylabel": "Price of a 5-year 3% bond (EUR)",
+  "series": [
+    {"f": "30*(1-(1+x/100)^(-5))/(x/100)+1000*(1+x/100)^(-5)", "from": 0.05, "tone": 1}
+  ],
+  "hlines": [
+    {"y": 1000, "label": "Par"}
+  ],
+  "marks": [
+    {"x": 3, "y": 1000, "label": "Coupon = yield", "pos": "ne"}
+  ],
+  "notes": [
+    {"x": 1.2, "y": 1150, "text": "Premium"},
+    {"x": 6.3, "y": 830, "text": "Discount"}
+  ]
+}
+~~~
 
 > [!recall] F1.3
 > A zero-coupon note repaying EUR 1,000 in 5 years at a 4% discount rate is worth $1{,}000 / 1.04^5 =$ EUR 821.93. At a higher rate the value is lower.

@@ -7,6 +7,24 @@ SA.unit({
 
 Two funds can have the same average return and very different behaviour. Fund A's monthly returns are 1, 1, 1, 1 (%) and Fund B's are 4, -2, 3, -1 (%). Both average 1% a month, but Fund A is constant and Fund B varies widely.
 
+~~~figure
+{
+  "type": "plot",
+  "x": [0.5, 4.5],
+  "y": [-3, 5],
+  "xticks": [1, 2, 3, 4],
+  "xnames": {"1": "Month 1", "2": "Month 2", "3": "Month 3", "4": "Month 4"},
+  "yticks": 1,
+  "ylabel": "Return (%)",
+  "yaxis": "left",
+  "h": 220,
+  "series": [
+    {"points": [[1, 4], [2, -2], [3, 3], [4, -1]], "dots": true, "tone": 1, "label": "Fund B", "at": 1, "pos": "e"},
+    {"points": [[1, 1], [2, 1], [3, 1], [4, 1]], "dots": true, "tone": 2, "label": "Fund A", "at": 4, "pos": "n"}
+  ]
+}
+~~~
+
 The mean shows where the returns are centred and not how widely they scatter. The scatter, or **spread**, is the simplest form of what finance calls risk.
 
 The simplest measure of spread is the **range**, the largest value minus the smallest. Fund B's range is $4 - (-2) = 6$ points and Fund A's is 0. The range uses only two values and ignores the rest, so a measure that uses all the data is needed.
@@ -98,6 +116,25 @@ There are about 252 trading days in a year. To convert in the other direction, d
 > Fund B's monthly SD is 2.94%.
 > $\sigma_{year} = 2.94\% \times \sqrt{12} = 2.94 \times 3.4641 =$ **10.2%**.
 > A share with a daily SD of 1.2% has $1.2 \times \sqrt{252} = 1.2 \times 15.875 = 19.05\%$ a year.
+
+~~~figure
+{
+  "type": "plot",
+  "x": [0, 12],
+  "y": [0, 36],
+  "xticks": 1,
+  "yticks": 6,
+  "xlabel": "Months",
+  "ylabel": "SD (%)",
+  "series": [
+    {"f": "2.94x", "label": "In proportion to time", "at": 9, "pos": "nw", "tone": 2, "dash": true},
+    {"f": "2.94*sqrt(x)", "label": "With √time", "at": 8, "pos": "se", "tone": 1}
+  ],
+  "marks": [
+    {"x": 12, "y": 10.18, "label": "10.2% a year", "pos": "n"}
+  ]
+}
+~~~
 
 > [!warning]
 > The rule assumes that returns in different periods are unrelated and have the same spread. It is a first approximation, because real markets show clusters of calm and turbulent weeks.

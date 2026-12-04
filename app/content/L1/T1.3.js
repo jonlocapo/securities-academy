@@ -97,6 +97,28 @@ The chain for a cross-border holding therefore reads as follows:
 4. **Sub-custodian** in the market of the security: a participant of the local CSD.
 5. **CSD**: holds the master record of the issue.
 
+~~~figure
+{
+  "type": "flow",
+  "cols": 1,
+  "rows": 5,
+  "rowH": 54,
+  "nodes": [
+    {"id": "c", "label": "Client", "col": 0, "row": 0, "tone": 1},
+    {"id": "b", "label": "Bank or broker", "col": 0, "row": 1},
+    {"id": "g", "label": "Global custodian", "col": 0, "row": 2},
+    {"id": "s", "label": "Sub-custodian", "col": 0, "row": 3},
+    {"id": "d", "label": "CSD", "col": 0, "row": 4, "tone": 2}
+  ],
+  "edges": [
+    {"from": "c", "to": "b", "label": "holds at", "side": "e"},
+    {"from": "b", "to": "g"},
+    {"from": "g", "to": "s"},
+    {"from": "s", "to": "d"}
+  ]
+}
+~~~
+
 At each level, the party above is a client and the party below is the holder of record. A domestic purchase may involve three layers and a cross-border one five. An **ICSD** such as Euroclear Bank or Clearstream Banking sits in the chain for international securities. It is regarded as market infrastructure and not as an agent of the client, and its instruction deadlines are fixed, whereas a global custodian may allow more flexible deadlines because it must also meet those of its sub-custodians and the CSD.`,
     },
     {
