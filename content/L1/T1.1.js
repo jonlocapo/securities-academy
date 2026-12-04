@@ -28,6 +28,26 @@ Four terms describe the stages around the moment of dealing.
 - **Booking** is the creation of the firm's record of the executed trade. It holds the details together with the time and place of the transaction. Once booked, the trade carries the legal obligations to deliver what it promises.
 - **Confirmation** is the stage at which both counterparties check and agree all the particulars of the trade. It involves matching the two records and then agreeing the details (T1.2). The client also receives a document that evidences the result.
 
+~~~figure
+{
+  "type": "flow",
+  "cols": 4,
+  "rows": 1,
+  "rowH": 84,
+  "nodes": [
+    {"id": "o", "label": "Order", "sub": "the instruction", "col": 0, "row": 0},
+    {"id": "e", "label": "Execution", "sub": "a fill: the\ntrade binds", "col": 1, "row": 0, "tone": 1},
+    {"id": "b", "label": "Booking", "sub": "the firm's\nrecord", "col": 2, "row": 0},
+    {"id": "c", "label": "Confirmation", "sub": "both sides\nagree", "col": 3, "row": 0}
+  ],
+  "edges": [
+    {"from": "o", "to": "e"},
+    {"from": "e", "to": "b"},
+    {"from": "b", "to": "c"}
+  ]
+}
+~~~
+
 The day on which the trade is agreed and executed is the **trade date**, abbreviated **T**. The trade is exposed to market movements from that date, and later steps are dated relative to it.
 
 > [!example]

@@ -71,6 +71,19 @@ In the EU, [MiFID II](https://eur-lex.europa.eu/eli/dir/2014/65/oj) requires eve
 | **Professional** | Credit institutions, investment firms, insurers, funds and their managers, pension funds, large undertakings, governments and central banks ("per se"), plus retail clients who opted up | Medium | Fewer disclosures. The firm may presume experience and knowledge for the entities that are professional per se, but not for clients who opted up |
 | **Eligible counterparty (ECP)** | Investment firms, credit institutions, insurers, UCITS and their managers, pension funds, other regulated financial institutions, national governments and central banks, for executing orders, dealing on own account or receiving and transmitting orders | Lowest | Several conduct rules (best execution, client-order handling, suitability) do not apply to those services. The firm must still act honestly, fairly and professionally |
 
+~~~figure
+{
+  "type": "stack",
+  "top": "Most\nprotection",
+  "bottom": "Least\nprotection",
+  "items": [
+    {"label": "Retail", "sub": "every individual by default", "tone": 1},
+    {"label": "Professional", "sub": "per se, or a retail client who opted up"},
+    {"label": "Eligible counterparty", "sub": "for execution and dealing services"}
+  ]
+}
+~~~
+
 A **large undertaking** is one that meets at least two of three tests: balance sheet total of EUR 20 m, net turnover of EUR 40 m, own funds of EUR 2 m.
 
 > [!recall] P1.5

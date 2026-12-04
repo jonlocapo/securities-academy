@@ -26,6 +26,27 @@ Two intermediary roles are distinguished:
 - A **broker** acts as an **agent**. It executes an order on the client's behalf and earns a commission. It does not take the other side of the trade and does not take market risk.
 - A **dealer** (or **market maker**) acts as **principal**. It continuously quotes a price at which it will buy (bid) and a price at which it will sell (offer) and trades from its own book. Its profit is the spread between the two, and it needs capital to bear the risk.
 
+~~~figure
+{
+  "type": "flow",
+  "cols": 3,
+  "rows": 2,
+  "rowH": 74,
+  "nodes": [
+    {"id": "c1", "label": "Client", "col": 0, "row": 0},
+    {"id": "br", "label": "Broker", "sub": "agent, commission", "col": 1, "row": 0, "tone": 2},
+    {"id": "mk", "label": "Market", "sub": "the other side", "col": 2, "row": 0},
+    {"id": "c2", "label": "Client", "col": 0, "row": 1},
+    {"id": "dl", "label": "Dealer", "sub": "principal, spread", "col": 1, "row": 1, "tone": 1}
+  ],
+  "edges": [
+    {"from": "c1", "to": "br"},
+    {"from": "br", "to": "mk", "both": true},
+    {"from": "c2", "to": "dl", "both": true}
+  ]
+}
+~~~
+
 Many banks do both, so the role depends on the capacity in which the firm acts in a given trade. A firm that does both is a broker-dealer.
 
 > [!eu]
@@ -63,6 +84,26 @@ After a trade is matched, three further steps take place:
 - **Clearing** covers everything between the commitment to trade and payment. Most exchange trades are cleared by a clearing house that acts as counterparty to both sides. This is a **central counterparty (CCP)**, and it reduces settlement risk, which is the risk that a trade will not be paid for.
 - **Settlement** is the exchange of the securities for the money. Securities are delivered against payment (**delivery versus payment**), so neither side hands over its asset without receiving the other. Settlement is on a rolling basis, a fixed number of days after the trade date, and it records ownership by book entry. A **central securities depository (CSD)** keeps the master record.
 - **Custody**. A **custodian** looks after securities for pension funds, mutual funds and similar clients. It also carries out settlement, handles stock lending where the client permits it, notifies the client of corporate actions such as rights issues and AGMs, collects and passes on dividends, and reclaims withholding tax.
+
+~~~figure
+{
+  "type": "flow",
+  "cols": 4,
+  "rows": 1,
+  "rowH": 84,
+  "nodes": [
+    {"id": "v", "label": "Venue", "sub": "trade matched", "col": 0, "row": 0},
+    {"id": "ccp", "label": "CCP", "sub": "clears and\nguarantees", "col": 1, "row": 0},
+    {"id": "csd", "label": "CSD", "sub": "settles DVP,\nmaster record", "col": 2, "row": 0},
+    {"id": "cu", "label": "Custodian", "sub": "holds for\nthe client", "col": 3, "row": 0, "tone": 1}
+  ],
+  "edges": [
+    {"from": "v", "to": "ccp"},
+    {"from": "ccp", "to": "csd"},
+    {"from": "csd", "to": "cu"}
+  ]
+}
+~~~
 
 | Role | EU example | US equivalent | UK equivalent |
 |---|---|---|---|
@@ -104,6 +145,33 @@ Rules are written and supervised at several levels. In Europe:
 > Throughout, the regulator (BaFin, with ESMA setting common rules) supervises the broker, the venue and the infrastructure.
 >
 > In the US the same chain runs through NYSE or Nasdaq, NSCC and DTC. In the UK it runs through the LSE, LCH and Euroclear UK & International.
+
+~~~figure
+{
+  "type": "flow",
+  "cols": 4,
+  "rows": 2,
+  "rowH": 84,
+  "nodes": [
+    {"id": "pf", "label": "Pension fund", "sub": "investor", "col": 0, "row": 0, "tone": 1},
+    {"id": "am", "label": "Asset manager", "sub": "buy side", "col": 1, "row": 0},
+    {"id": "br", "label": "Broker", "sub": "sell side", "col": 2, "row": 0},
+    {"id": "x", "label": "Xetra", "sub": "venue", "col": 3, "row": 0},
+    {"id": "ccp", "label": "CCP", "sub": "clears", "col": 3, "row": 1},
+    {"id": "csd", "label": "CSD", "sub": "settles T+2", "col": 2, "row": 1},
+    {"id": "cu", "label": "Custodian", "sub": "holds the shares", "col": 1, "row": 1, "tone": 1}
+  ],
+  "edges": [
+    {"from": "pf", "to": "am"},
+    {"from": "am", "to": "br"},
+    {"from": "br", "to": "x"},
+    {"from": "x", "to": "ccp"},
+    {"from": "ccp", "to": "csd"},
+    {"from": "csd", "to": "cu"},
+    {"from": "cu", "to": "pf", "dash": true}
+  ]
+}
+~~~
 
 > [!recall] P1.2
 > The shares in this trade are the equity of P1.2. For bonds (P1.3) the chain is similar. ETFs trade through the exchange chain, while open-ended fund units (P1.4) are dealt with the fund's transfer agent.

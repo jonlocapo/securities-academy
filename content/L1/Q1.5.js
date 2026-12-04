@@ -12,6 +12,25 @@ EUR 1,000 is left in an account paying 4% a year for ten years. Two banks pay in
 
 The difference of EUR 80.24 comes from interest earning interest, and it widens as the period lengthens.
 
+~~~figure
+{
+  "type": "plot",
+  "x": [0, 30],
+  "y": [0, 3500],
+  "xticks": 5,
+  "yticks": 500,
+  "xlabel": "Years",
+  "ylabel": "Balance (EUR)",
+  "series": [
+    {"f": "1000+40x", "label": "Bank L (linear)", "at": 20, "pos": "se", "tone": 2},
+    {"f": "1000*1.04^x", "label": "Bank E (exponential)", "at": 23, "pos": "nw", "tone": 1}
+  ],
+  "vlines": [
+    {"x": 10, "label": "Year 10: 1,400 and 1,480"}
+  ]
+}
+~~~
+
 > [!recall] Q1.4
 > Bank L is a linear function with intercept 1,000 and slope 40 EUR per year. Bank E is not linear, because its yearly change grows with the balance.`,
     },
@@ -54,6 +73,15 @@ The graph of $f(t) = a\,b^t$ with $a > 0$ passes through $(0, a)$. Its domain is
 - For $b > 1$ the graph rises, slowly at first and then ever more steeply.
 - For $0 < b < 1$ the graph falls and flattens towards zero.
 - In both cases the horizontal axis is an asymptote: the curve approaches it without reaching it.
+
+~~~figure
+{ "type": "plot", "x": [-3, 3], "y": [0, 3400], "xticks": 1, "yticks": 1000, "xlabel": "t", "ylabel": "f(t)",
+  "series": [
+    { "f": "400*2^x", "label": "b > 1", "at": 2.1, "pos": "nw", "tone": 1 },
+    { "f": "400*0.5^x", "label": "0 < b < 1", "at": -2.1, "pos": "ne", "tone": 2 }
+  ],
+  "marks": [{ "x": 0, "y": 400, "label": "(0, a)", "pos": "se" }] }
+~~~
 
 A decaying amount falls by smaller and smaller sums while the percentage loss stays constant. Starting at 1,000 with $b = 0.5$ gives 1,000, 500, 250 and 125.`,
     },
@@ -116,6 +144,30 @@ $$\text{years to double} \approx \frac{72}{\text{rate in \%}}$$
 > At 4% a year, $72 / 4 = 18$ years to double.
 > The exact answer is 17.67 years, so the approximation is within 2%.
 > Check: $1.04^{18} = 2.03$.
+
+~~~figure
+{
+  "type": "plot",
+  "x": [0, 25],
+  "y": [0, 2800],
+  "xticks": 5,
+  "yticks": 500,
+  "xlabel": "Years",
+  "ylabel": "EUR",
+  "series": [
+    {"f": "1000*1.04^x", "label": "EUR 1,000 at 4% a year", "at": 12, "pos": "nw", "tone": 1}
+  ],
+  "hlines": [
+    {"y": 2000, "label": "Doubled"}
+  ],
+  "vlines": [
+    {"x": 17.67}
+  ],
+  "marks": [
+    {"x": 17.67, "y": 2000, "label": "17.67 years", "pos": "se"}
+  ]
+}
+~~~
 
 The approximation fits for rates of roughly 2% to 15% and the error grows outside that range. The exact formula uses logarithms and is derived in Q1.6.
 
@@ -264,17 +316,21 @@ For decay the corresponding measure is the **half-life**, the time for an amount
       },
     },
     {
-      id: 'e-to-the-x',
+      id: 'continuous-extra',
       template: 'numeric',
       generate(r, f) {
-        let x = r.int(-10, 20) / 100;
-        if (x === 0) x = 0.05;
-        const v = f.round(Math.exp(x), 4);
+        const M = r.market(), CCY = M.ccy;
+        const P = M.amt(r.int(5, 200) * 1000);
+        const ratePct = r.float(2, 9, 0.5);
+        const t = r.int(3, 25);
+        const x = (ratePct / 100) * t;
+        const cont = P * Math.exp(x), yearly = P * Math.pow(1 + ratePct / 100, t);
+        const v = f.round(cont - yearly, 2);
         return {
-          prompt: `Evaluate $e^{${f.num(x, 2)}}$ to 4 decimal places. (Use the $e^x$ key of your calculator.)`,
-          answer: v, dp: 4, tol: { abs: 0.0005 }, unit: '',
-          hints: ['Find the key labelled $e^x$ (often shift + ln).', `Enter ${f.num(x, 2)} and press it.`, `For comparison, $1 + x = ${f.num(1 + x, 2)}$.`],
-          solution: `$e^{${f.num(x, 2)}} = ${f.num(v, 4)}$. The approximation $1 + x = ${f.num(1 + x, 2)}$ is off by ${f.num(Math.abs(v - (1 + x)), 4)}.`,
+          prompt: `**${f.money(P, CCY, 0)}** is invested at **${f.num(ratePct, 2)}% a year** for **${t} years**. How much more is it worth with continuous compounding than with yearly compounding? (${CCY}, 2 dp)`,
+          answer: v, dp: 2, tol: { abs: 0.05 }, unit: CCY,
+          hints: [`Continuous: $${f.num(P, 0)} \\times e^{${f.num(ratePct / 100, 4)} \\times ${t}}$.`, `Yearly: $${f.num(P, 0)} \\times ${f.num(1 + ratePct / 100, 4)}^{${t}}$.`, 'Subtract the yearly value from the continuous one.'],
+          solution: `Continuous: $${f.num(P, 0)} \\times e^{${f.num(x, 4)}} = ${f.num(cont, 2)}$. Yearly: $${f.num(P, 0)} \\times ${f.num(1 + ratePct / 100, 4)}^{${t}} = ${f.num(yearly, 2)}$. Difference: **${f.money(v, CCY)}**.`,
         };
       },
     },

@@ -15,6 +15,25 @@ $$PV = \frac{C}{r}$$
 > A foundation wants to pay a prize of EUR 40,000 a year for ever, starting in one year. The endowment earns 5%.
 > $PV = 40{,}000/0.05 =$ **EUR 800,000**
 
+~~~figure
+{
+  "type": "timeline",
+  "n": 6,
+  "labels": ["0", "1", "2", "3", "4", "5", "…"],
+  "unit": "Years",
+  "points": [
+    {"at": 0, "label": "PV = 800,000"}
+  ],
+  "flows": [
+    {"at": 1, "amount": "40,000"},
+    {"at": 2, "amount": "40,000"},
+    {"at": 3, "amount": "40,000"},
+    {"at": 4, "amount": "40,000"},
+    {"at": 5, "amount": "40,000"}
+  ]
+}
+~~~
+
 If the first payment is later than one period away, the formula values the stream one period before the first payment. Suppose the first prize is paid in three years. The formula gives EUR 800,000 at date 2, and that amount is then discounted for two periods:
 
 $800{,}000/1.05^2 = \text{EUR } 725{,}623.58$
@@ -37,6 +56,21 @@ $$PV(\text{annuity}) = P - \frac{P}{(1+r)^N}$$
 With $P = C/r$ this becomes
 
 $$PV = C \times \frac{1 - (1+r)^{-N}}{r}$$
+
+~~~figure
+{
+  "type": "timeline",
+  "n": 6,
+  "labels": ["0", "1", "2", "3", "…", "N − 1", "N"],
+  "flows": [
+    {"at": 1, "amount": "C"},
+    {"at": 2, "amount": "C"},
+    {"at": 3, "amount": "C"},
+    {"at": 5, "amount": "C"},
+    {"at": 6, "amount": "C"}
+  ]
+}
+~~~
 
 The fraction is the **annuity factor**. It is the perpetuity value $C/r$ minus the value of the payments that would start after year $N$.
 
@@ -120,6 +154,26 @@ Such a loan is **amortising**. Each instalment pays the interest on the balance 
 | 2 | 91,670.91 | 3,666.84 | 8,662.25 | 83,008.66 |
 | 3 | 83,008.66 | 3,320.35 | 9,008.74 | 73,999.92 |
 | 4 | 73,999.92 | 2,960.00 | 9,369.09 | 64,630.83 |
+
+~~~figure
+{
+  "type": "plot",
+  "x": [0.3, 10.7],
+  "y": [0, 15000],
+  "xticks": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  "yticks": 3000,
+  "xlabel": "Year",
+  "ylabel": "Instalment EUR 12,329.09",
+  "series": [
+    {"bars": [[1, 4000, 0], [2, 3667, 0], [3, 3320, 0], [4, 2960, 0], [5, 2585, 0], [6, 2195, 0], [7, 1790, 0], [8, 1369, 0], [9, 930, 0], [10, 474, 0]], "width": 0.62, "tone": 2},
+    {"bars": [[1, 12329, 4000], [2, 12329, 3667], [3, 12329, 3320], [4, 12329, 2960], [5, 12329, 2585], [6, 12329, 2195], [7, 12329, 1790], [8, 12329, 1369], [9, 12329, 930], [10, 12329, 474]], "width": 0.62, "tone": 1}
+  ],
+  "notes": [
+    {"x": 2.6, "y": 14000, "text": "Principal repaid", "tone": 1},
+    {"x": 7.2, "y": 14000, "text": "Interest", "tone": 2}
+  ]
+}
+~~~
 
 The outstanding balance at any date is the present value of the remaining instalments at the loan rate. After one year of the monthly loan above, 24 instalments remain and the balance is $537.86 \times \text{factor}(0.4\%, 24) \approx \text{EUR } 12{,}285$.`,
     },

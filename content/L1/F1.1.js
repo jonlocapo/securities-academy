@@ -79,6 +79,22 @@ Choice between EUR 1,000 today and EUR 1,040 in one year:
 - At $r = 3\%$, EUR 1,000 grows to EUR 1,030, which is less than 1,040, so the later payment is worth more.
 - At $r = 5\%$, it grows to EUR 1,050, so the payment today is worth more.
 
+~~~figure
+{
+  "type": "timeline",
+  "n": 1,
+  "labels": ["Today", "In 1 year"],
+  "flows": [
+    {"at": 0, "amount": "1,000"},
+    {"at": 1, "amount": "1,040"}
+  ],
+  "arcs": [
+    {"from": 0, "to": 1, "label": "× 1.03 = 1,030", "level": 0},
+    {"from": 0, "to": 1, "label": "× 1.05 = 1,050", "level": 2}
+  ]
+}
+~~~
+
 Bond pricing, fund returns and loan pricing later in the course use the same comparison.
 
 Simple interest is used for money-market deals of up to about one year. For longer periods interest is normally added to the principal and earns interest itself, which is **compound interest**. For EUR 1,000 invested at a nominal 10% for one year: annual compounding gives EUR 1,100.00, quarterly compounding EUR 1,103.81 and daily compounding EUR 1,105.16. The more often interest is added, the higher the result for the same nominal rate. F1.2 covers this.`,

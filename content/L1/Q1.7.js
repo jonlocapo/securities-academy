@@ -33,6 +33,25 @@ Term 1 is the starting point with no step taken, and term 2 is one step in.
 > The 12th instalment is $a_{12} = 100 + 11 \times 10 =$ **EUR 210**.
 > From month 1 to month 12 there are 11 steps.
 
+~~~figure
+{
+  "type": "plot",
+  "x": [0, 13],
+  "y": [0, 240],
+  "xticks": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+  "yticks": 50,
+  "xlabel": "Instalment n",
+  "ylabel": "EUR",
+  "series": [
+    {"f": "100+10(x-1)", "from": 1, "to": 12, "step": 1, "dots": true, "line": false, "tone": 1}
+  ],
+  "marks": [
+    {"x": 12, "y": 210, "label": "a₁₂ = 210", "pos": "nw", "dot": false},
+    {"x": 1, "y": 100, "label": "a₁ = 100", "pos": "se", "dot": false}
+  ]
+}
+~~~
+
 The difference can be found from any two terms: $d = \dfrac{a_j - a_i}{j - i}$. This is the slope formula from Q1.4.
 
 The explicit formula also finds the number of terms. A plan that starts at EUR 100 and rises by EUR 10 reaches EUR 300 when $100 + (n-1)\times 10 = 300$, so $n = 21$.`,
@@ -57,6 +76,27 @@ For growth of $g$ per period $q = 1 + g$ (Q1.5), and for a decline of $d$ the ra
 > A dividend of EUR 2.00 growing 5% a year has $q = 1.05$, and year 1 pays EUR 2.00.
 > Year 5: $a_5 = 2.00 \times 1.05^{4} = 2.00 \times 1.21551 =$ **EUR 2.43**.
 > From year 1 to year 5 there are 4 steps.
+
+~~~figure
+{
+  "type": "plot",
+  "x": [0, 31],
+  "y": [0, 9],
+  "xticks": 5,
+  "yticks": 2,
+  "xlabel": "Year n",
+  "ylabel": "Dividend (EUR)",
+  "series": [
+    {"f": "2*1.05^(x-1)", "from": 1, "to": 30, "step": 1, "dots": true, "line": false, "tone": 1}
+  ],
+  "hlines": [
+    {"y": 4, "label": "Twice the first dividend"}
+  ],
+  "vlines": [
+    {"x": 15.2, "label": "n − 1 = 14.2", "row": 1}
+  ]
+}
+~~~
 
 The ratio can be found from two terms. Since $a_j / a_i = q^{\,j-i}$, the ratio is $q = (a_j/a_i)^{1/(j-i)}$, a root as in Q1.3.
 

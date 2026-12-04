@@ -17,7 +17,27 @@ $$\log_b(x) = y \quad\Longleftrightarrow\quad b^{\,y} = x$$
 - $\log_{2}(8) = 3$ because $2^3 = 8$.
 - $\log_{10}(0.01) = -2$ because $10^{-2} = 0.01$.
 
-The base $b$ is positive and not equal to 1.`,
+The base $b$ is positive and not equal to 1.
+
+~~~figure
+{
+  "type": "plot",
+  "x": [-3, 6],
+  "y": [-3, 6],
+  "xticks": 1,
+  "yticks": 1,
+  "h": 300,
+  "series": [
+    {"f": "x", "label": "y = x", "at": 5.4, "pos": "nw", "tone": 3, "dash": true},
+    {"f": "2^x", "label": "y = 2ˣ", "at": 2.2, "pos": "nw", "tone": 1},
+    {"f": "ln(x)/ln(2)", "from": 0.05, "label": "y = log₂(x)", "at": 5, "pos": "se", "tone": 2}
+  ],
+  "marks": [
+    {"x": 1, "y": 2, "label": "(1, 2)", "pos": "nw"},
+    {"x": 2, "y": 1, "label": "(2, 1)", "pos": "se", "tone": 2}
+  ]
+}
+~~~`,
     },
     {
       md: String.raw`## Common and natural logarithms
@@ -121,6 +141,38 @@ This follows because $\ln(\text{end}/\text{start})$ depends only on the ratio.
 
 On a linear chart the second move appears ten times larger although it is the same percentage. For long histories, a linear chart makes recent moves look large and early ones look flat, while a log chart shows percentage changes.
 
+~~~figure
+{
+  "type": "plot",
+  "x": [0, 30],
+  "y": [0, 2000],
+  "xticks": 5,
+  "yticks": 500,
+  "h": 200,
+  "ylabel": "EUR, linear axis",
+  "series": [
+    {"f": "100*1.1^x", "label": "+10% a year", "at": 24, "pos": "nw", "tone": 1}
+  ]
+}
+~~~
+
+~~~figure
+{
+  "type": "plot",
+  "x": [0, 30],
+  "y": [100, 2000],
+  "logy": true,
+  "yticks": [100, 200, 400, 800, 1600],
+  "xticks": 5,
+  "h": 200,
+  "xlabel": "Years",
+  "ylabel": "EUR, log axis",
+  "series": [
+    {"f": "100*1.1^x", "label": "+10% a year", "at": 22, "pos": "nw", "tone": 1}
+  ]
+}
+~~~
+
 Log returns add. Two successive +10% moves give $\ln 1.10 + \ln 1.10 = 0.1906 = \ln 1.21$, which matches the compound +21% (Q1.1). A straight line on a log chart indicates a constant yearly percentage growth.
 
 > [!tip]
@@ -159,23 +211,28 @@ Log returns add. Two successive +10% moves give $\ln 1.10 + \ln 1.10 = 0.1906 = 
       generate(r, f) {
         const mode = r.pick(['log10', 'ln', 'rules']);
         if (mode === 'log10') {
-          const x = r.pick([0.1, 0.25, 0.5, 2, 3, 5, 7, 20, 45, 150, 800, 1000]);
-          const v = f.round(Math.log10(x), 4);
+          // continuous compounding: e^(rt) = M, so t = ln M / r
+          const ratePct = r.float(2, 12, 0.5), Mx = r.pick([1.5, 2, 2.5, 3, 4, 5, 10]);
+          const t = f.round(Math.log(Mx) / (ratePct / 100), 2);
           return {
-            prompt: `Evaluate $\\log_{10}(${f.num(x, x < 1 ? 2 : 0)})$ to 4 decimal places.`,
-            answer: v, dp: 4, tol: { abs: 0.001 }, unit: '',
-            hints: ['Use the **log** key (base 10) on your calculator.', 'If the number is below 1, expect a negative answer.'],
-            solution: `$\\log_{10}(${x}) = ${f.num(v, 4)}$, because $10^{${f.num(v, 4)}} = ${x}$.`,
+            prompt: `Money grows at **${f.num(ratePct, 2)}% a year, compounded continuously**. How many years until it is worth **${f.num(Mx, 1)} times** its starting value? (years, 2 dp)`,
+            answer: t, dp: 2, tol: { abs: 0.02 }, unit: 'years',
+            hints: [`Write the equation: $e^{${f.num(ratePct / 100, 4)}t} = ${f.num(Mx, 1)}$.`, `Take ln of both sides: $${f.num(ratePct / 100, 4)}t = \\ln ${f.num(Mx, 1)}$.`, `$t = \\ln ${f.num(Mx, 1)} / ${f.num(ratePct / 100, 4)}$`],
+            solution: `$${f.num(ratePct / 100, 4)}t = \\ln ${f.num(Mx, 1)} = ${f.num(Math.log(Mx), 4)}$, so $t = ${f.num(Math.log(Mx), 4)} / ${f.num(ratePct / 100, 4)}$ = **${f.num(t, 2)} years**.`,
           };
         }
         if (mode === 'ln') {
-          const x = r.pick([0.1, 0.3, 0.75, 1.5, 4, 9, 12, 60, 250, 900]);
-          const v = f.round(Math.log(x), 4);
+          // equal heights on a log chart are equal ratios
+          const M = r.market(), CCY = M.ccy;
+          const e0 = r.int(8, 60);
+          const a0 = M.px(e0), a1 = M.px(f.round(e0 * r.pick([0.7, 0.8, 0.9, 1.1, 1.2, 1.25, 1.5, 2]) + r.int(-1, 1) * 0.5, 2));
+          const b0 = M.px(r.int(3, 40) * 10);
+          const v = f.round(b0 * a1 / a0, 2);
           return {
-            prompt: `Evaluate $\\ln(${x})$ to 4 decimal places.`,
-            answer: v, dp: 4, tol: { abs: 0.001 }, unit: '',
-            hints: ['Use the **ln** key (base $e$), not log.', 'Numbers below 1 give negative logs.'],
-            solution: `$\\ln(${x}) = ${f.num(v, 4)}$.`,
+            prompt: `Stock A moves from **${f.money(a0, CCY, 2)}** to **${f.money(a1, CCY, 2)}**. On a log-scale chart, stock B starts at **${f.money(b0, CCY, 2)}** and moves by the same vertical distance in the same direction. Where does stock B end? (${CCY}, 2 dp)`,
+            answer: v, dp: 2, tol: { abs: 0.02 }, unit: CCY,
+            hints: ['On a log axis the height of a move is $\\ln(\\text{end}/\\text{start})$.', 'The same height means the same ratio end/start.', `$${f.num(b0, 2)} \\times ${f.num(a1, 2)} / ${f.num(a0, 2)}$`],
+            solution: `Same height means the same ratio: $${f.num(a1, 2)} / ${f.num(a0, 2)} = ${f.num(a1 / a0, 4)}$. Stock B ends at $${f.num(b0, 2)} \\times ${f.num(a1 / a0, 4)}$ = **${f.money(v, CCY)}**.`,
           };
         }
         const a = r.int(1, 5), b = r.int(1, 4), c = r.int(0, 3);
@@ -251,10 +308,10 @@ Log returns add. Two successive +10% moves give $\ln 1.10 + \ln 1.10 = 0.1906 = 
           fixedOrder: true,
           hints: [
             `On a log axis equal percentage growth looks like equal steepness, so the steeper line is the one with the faster percentage growth, not the larger gain in ${CCY}.`,
-            `Both assets are measured over the same ${years} years, so compare end / start for each: ${f.num(a1, 0)} / ${f.num(a0, 0)} for A and ${f.num(b1, 0)} / ${f.num(b0, 0)} for B.`,
+            `Both assets are measured over the same ${years} years, so compare end / start for each: ${f.num(a1, 0)} / ${f.num(a0, 2)} for A and ${f.num(b1, 0)} / ${f.num(b0, 2)} for B.`,
             `For A the ratio is ${f.num(pa, 3)}. Work out the ratio for B and compare the two.`,
           ],
-          solution: `Ratios: A = ${f.num(a1, 0)}/${f.num(a0, 0)} = ${f.num(pa, 3)}; B = ${f.num(b1, 0)}/${f.num(b0, 0)} = ${f.num(pb, 3)}. The larger ratio, ${pa > pb ? 'A' : 'B'}, is steeper on a log chart.`,
+          solution: `Ratios: A = ${f.num(a1, 0)}/${f.num(a0, 2)} = ${f.num(pa, 3)}; B = ${f.num(b1, 0)}/${f.num(b0, 2)} = ${f.num(pb, 3)}. The larger ratio, ${pa > pb ? 'A' : 'B'}, is steeper on a log chart.`,
         };
       },
     },

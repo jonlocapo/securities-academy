@@ -85,6 +85,30 @@ A budget is a limit, so the condition is an **inequality**: spend at most EUR 10
 > Rounded down: $n = 265$ shares.
 > Cost: $265 \times 37.60 =$ EUR 9,964.00, plus EUR 9.90 fee = **EUR 9,973.90**.
 
+~~~figure
+{
+  "type": "plot",
+  "x": [0, 300],
+  "y": [0, 12000],
+  "xticks": 50,
+  "yticks": 2000,
+  "xlabel": "Shares bought (n)",
+  "ylabel": "Cost (EUR)",
+  "series": [
+    {"f": "9.9+37.6x", "label": "Cost = 37.60n + 9.90", "at": 110, "pos": "nw", "tone": 1}
+  ],
+  "hlines": [
+    {"y": 10000, "label": "Budget 10,000"}
+  ],
+  "vlines": [
+    {"x": 265.7}
+  ],
+  "marks": [
+    {"x": 265, "y": 9973.9, "label": "n = 265.7, so 265 shares", "pos": "sw"}
+  ]
+}
+~~~
+
 Inequalities are solved like equations, except that multiplying or dividing by a negative number reverses the sign ($-2x \le 6$ gives $x \ge -3$). Trading problems usually divide by positive prices.
 
 > [!warning]
