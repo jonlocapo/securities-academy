@@ -46,6 +46,24 @@ Both sides send **settlement instructions** to the clearing or settlement system
 
 For most exchange-traded shares in Europe a **CCP** (central counterparty) also takes part. The CCP **novates** the trade, which means that it becomes the buyer to the seller and the seller to the buyer. The original parties each hold a contract against the CCP and no longer against each other. A clearing house that does not novate is not exposed to counterparty risk, whereas a CCP takes on that risk and guarantees performance if a member defaults.
 
+~~~figure
+{
+  "type": "flow",
+  "cols": 3,
+  "rows": 1,
+  "rowH": 84,
+  "nodes": [
+    {"id": "s", "label": "Seller", "col": 0, "row": 0},
+    {"id": "c", "label": "CCP", "sub": "buyer to the seller,\nseller to the buyer", "col": 1, "row": 0, "tone": 1},
+    {"id": "b", "label": "Buyer", "col": 2, "row": 0}
+  ],
+  "edges": [
+    {"from": "s", "to": "c", "both": true, "label": "contract", "side": "n"},
+    {"from": "c", "to": "b", "both": true, "label": "contract", "side": "n"}
+  ]
+}
+~~~
+
 To control its own risk the CCP monitors members' positions and collects **margin**. **Initial margin** is called when a position is opened. **Variation margin** is paid or received each day and reflects the profit or loss on open positions.
 
 The CCP also **nets**. Netting offsets purchases and sales so that each member settles one position in each security and one cash amount, and not every trade separately (gross).
@@ -55,6 +73,28 @@ The CCP also **nets**. Netting offsets purchases and sales so that each member s
 > - Gross: three settlements, with 13,000 shares moving and EUR 200,000.00 payable, EUR 75,300.00 receivable and EUR 49,800.00 receivable.
 > - Net: one delivery instruction for **3,000 shares received** and one net cash payment of $200{,}000 - 75{,}300 - 49{,}800 =$ **EUR 74,900.00**.
 
+~~~figure
+{
+  "type": "flow",
+  "cols": 3,
+  "rows": 3,
+  "rowH": 54,
+  "nodes": [
+    {"id": "t1", "label": "Buy 8,000 at 25.00", "col": 0, "row": 0},
+    {"id": "t2", "label": "Sell 3,000 at 25.10", "col": 0, "row": 1},
+    {"id": "t3", "label": "Sell 2,000 at 24.90", "col": 0, "row": 2},
+    {"id": "c", "label": "CCP nets", "col": 1, "row": 1, "tone": 2},
+    {"id": "n", "label": "Receive 3,000", "sub": "pay EUR 74,900", "col": 2, "row": 1, "tone": 1}
+  ],
+  "edges": [
+    {"from": "t1", "to": "c"},
+    {"from": "t2", "to": "c"},
+    {"from": "t3", "to": "c"},
+    {"from": "c", "to": "n"}
+  ]
+}
+~~~
+
 Netting reduces the number of movements, the cash needed and the chance of a fail.`,
     },
     {
@@ -63,6 +103,26 @@ Netting reduces the number of movements, the cash needed and the chance of a fai
 **Delivery versus payment (DVP)** is a settlement mechanism in which securities are delivered only if payment is made, and payment is made only if the securities are delivered. The two transfers happen at the same time and cannot be separated. The seller calls this DVP and the buyer calls it receipt versus payment (RVP), but the term DVP is used for both.
 
 When the two legs are separate, one side is exposed. A buyer who pays first may not receive the securities, and a seller who delivers first may not be paid. This is **principal risk**, the risk of losing the full value of the trade. Delays and deliveries to the wrong place add further problems.
+
+~~~figure
+{
+  "type": "flow",
+  "cols": 3,
+  "rows": 1,
+  "rowH": 96,
+  "nodes": [
+    {"id": "s", "label": "Seller", "col": 0, "row": 0},
+    {"id": "c", "label": "CSD", "sub": "both legs at\nthe same moment", "col": 1, "row": 0, "tone": 1},
+    {"id": "b", "label": "Buyer", "col": 2, "row": 0}
+  ],
+  "edges": [
+    {"from": "s", "to": "c", "label": "shares", "offset": -12, "side": "n"},
+    {"from": "c", "to": "b", "label": "shares", "offset": -12, "side": "n"},
+    {"from": "b", "to": "c", "label": "cash", "offset": -12, "side": "s"},
+    {"from": "c", "to": "s", "label": "cash", "offset": -12, "side": "s"}
+  ]
+}
+~~~
 
 Three structures are used to achieve DVP.
 
@@ -88,6 +148,19 @@ In the euro area, DVP settlement takes place on **T2S**, the Eurosystem's platfo
       md: String.raw`## The settlement cycle: T+1, T+2
 
 The **settlement cycle** states how many business days after the trade date settlement takes place. **T+2** means two business days after the trade date, so a Monday trade settles on Wednesday. Business days exclude weekends and the market's closing days. For euro settlement the closing days are the **TARGET** holidays: 1 January, Good Friday, Easter Monday, 1 May, 25 and 26 December.
+
+~~~figure
+{
+  "type": "timeline",
+  "n": 2,
+  "labels": ["Mon\nT", "Tue\nT+1", "Wed\nT+2"],
+  "points": [
+    {"at": 0, "label": "Trade"},
+    {"at": 1, "label": "Settles in\nthe US", "tone": 2},
+    {"at": 2, "label": "Settles in\nthe EU"}
+  ]
+}
+~~~
 
 Two dates on a ticket are easy to confuse. The **value date** is the date on which the exchange is supposed to take place, and the **settlement date** is the date on which it actually does. In most share trades the two coincide, and some firms use the terms interchangeably.
 

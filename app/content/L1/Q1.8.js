@@ -76,6 +76,24 @@ $$S_\infty = \frac{a}{1 - q} \qquad (|q| < 1)$$
 
 For example $1 + \tfrac12 + \tfrac14 + \tfrac18 + \cdots$ never exceeds 2, because each term fills half of the remaining gap to 2. The formula gives $1/(1 - 0.5) = 2$.
 
+~~~figure
+{
+  "type": "plot",
+  "x": [0, 11],
+  "y": [0, 2.4],
+  "xticks": 1,
+  "yticks": 0.5,
+  "xlabel": "Number of terms added",
+  "ylabel": "Sum so far",
+  "series": [
+    {"f": "2-0.5^(x-1)", "from": 1, "to": 10, "step": 1, "dots": true, "tone": 1}
+  ],
+  "hlines": [
+    {"y": 2, "label": "Limit 2"}
+  ]
+}
+~~~
+
 | Ratio $q$ | Behaviour | Sum |
 |---|---|---|
 | 0.5 | terms shrink | converges to $a/0.5 = 2a$ |

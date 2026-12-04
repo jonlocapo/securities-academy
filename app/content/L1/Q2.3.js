@@ -131,6 +131,18 @@ A **probability tree** lays out events in stages. Each branch carries its probab
 > Probability of an alert: $0.0095 + 0.0495 = 0.059$.
 > Probability that an order is suspicious given an alert: $0.0095 / 0.059 =$ **16.1%**.
 
+~~~figure
+{
+  "type": "tree",
+  "root": "Order",
+  "endLabel": "Path probability",
+  "branches": [
+    {"label": "0.01", "node": "Suspicious", "children": [{"label": "0.95", "node": "Flagged", "end": "0.0095"}, {"label": "0.05", "node": "Not flagged", "end": "0.0005"}]},
+    {"label": "0.99", "node": "Normal", "children": [{"label": "0.05", "node": "Flagged", "end": "0.0495"}, {"label": "0.95", "node": "Not flagged", "end": "0.9405"}]}
+  ]
+}
+~~~
+
 The four paths cover every case, so their probabilities sum to 1.
 
 The alert probability was found by adding the paths that end in an alert. This is the **law of total probability**: if the events $B_1, \dots, B_k$ are disjoint and cover every case, then $P(A) = \sum P(A \mid B_i)\,P(B_i)$. Here $P(\text{alert}) = 0.95 \times 0.01 + 0.05 \times 0.99 = 0.059$.`,

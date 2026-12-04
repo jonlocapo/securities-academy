@@ -18,7 +18,20 @@ These are three different services. They differ in who takes the investment deci
 | **Advisory** | The client, after a **personal recommendation** from the bank | Recommends specific trades suited to this client, and the client accepts or declines | **Suitability** assessment before every recommendation |
 | **Discretionary** (portfolio management) | The **bank**, within a signed mandate | Decides and trades without asking each time | Suitability, investment guidelines and **periodic reports** |
 
-The further up the table, the more of the decision, and so of the responsibility, sits with the bank.
+~~~figure
+{
+  "type": "stack",
+  "top": "Client\ndecides",
+  "bottom": "Bank\ndecides",
+  "items": [
+    {"label": "Execution-only", "sub": "the client decides, no recommendation"},
+    {"label": "Advisory", "sub": "the client decides after a recommendation"},
+    {"label": "Discretionary", "sub": "the bank decides within the mandate", "tone": 1}
+  ]
+}
+~~~
+
+The further down the table, the more of the decision, and so of the responsibility, sits with the bank.
 
 > [!recall] C1.2
 > The same securities account can be run execution-only, advised or discretionary. The mandate is the agreement that sits on top of the account.`,

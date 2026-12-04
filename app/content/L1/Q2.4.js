@@ -31,6 +31,29 @@ The formula has two parts:
 >
 > At most one fail occurs on about 9 days in 10. The probability of at least one fail is $1 - P(X=0) = 40.1\%$.
 
+~~~figure
+{
+  "type": "plot",
+  "x": [-0.6, 4.6],
+  "y": [0, 70],
+  "xticks": [0, 1, 2, 3, 4],
+  "yticks": 10,
+  "xlabel": "Fails in a day (k)",
+  "ylabel": "P(X = k), %",
+  "h": 220,
+  "series": [
+    {"bars": [[0, 59.9], [1, 31.5], [2, 7.5], [3, 1.0], [4, 0.1]], "width": 0.6, "tone": 1}
+  ],
+  "notes": [
+    {"x": 0, "y": 64, "text": "59.9%"},
+    {"x": 1, "y": 35.5, "text": "31.5%"},
+    {"x": 2, "y": 11.5, "text": "7.5%"},
+    {"x": 3, "y": 5, "text": "1.0%"},
+    {"x": 4, "y": 4, "text": "0.1%"}
+  ]
+}
+~~~
+
 The mean of a binomial count is $np$ and its variance is $np(1-p)$. The mean follows from adding $n$ indicators, each with expected value $p$. Here the mean is $10 \times 0.05 = 0.5$ fails a day and the SD is $\sqrt{10 \times 0.05 \times 0.95} = 0.69$. The count of fails is a whole number, so a mean of 0.5 means 0.5 fails per day on average over many days.`,
       check: {
         template: 'mcq',
@@ -56,6 +79,29 @@ A $z$ of 0 is the mean, +1 is one SD above it and -2 is two SDs below it. Tables
 > $z = \dfrac{-2 - 0.04}{1.0} =$ **-2.04**.
 > The return is a little over two SDs below the mean. About 2% of days are this bad or worse.
 
+~~~figure
+{
+  "type": "plot",
+  "x": [-4, 4],
+  "y": [0, 0.45],
+  "xticks": 1,
+  "yticks": [],
+  "xlabel": "z",
+  "yaxis": "left",
+  "h": 200,
+  "series": [
+    {"f": "exp(-x^2/2)/sqrt(2pi)", "from": -4, "to": -2.04, "area": true, "tone": 3},
+    {"f": "exp(-x^2/2)/sqrt(2pi)", "tone": 1}
+  ],
+  "vlines": [
+    {"x": -2.04, "label": "z = −2.04"}
+  ],
+  "notes": [
+    {"x": -3.1, "y": 0.07, "text": "about 2%"}
+  ]
+}
+~~~
+
 The same $z$ indicates the same rarity for any series, whether returns, spreads or trade sizes. Risk reports therefore state moves in "sigmas".`,
     },
     {
@@ -70,6 +116,27 @@ For a normal variable, fixed shares of the values fall within given distances of
 | within $\pm 3$ SD | about 99.7% |
 
 The curve is symmetric, so the share outside a range is split evenly between the tails. Beyond 2 SD on both sides is 5%, so 2.5% lies below -2 SD and 2.5% above +2 SD.
+
+~~~figure
+{
+  "type": "plot",
+  "x": [-3.6, 3.6],
+  "y": [0, 0.6],
+  "xticks": 1,
+  "yticks": [],
+  "xlabel": "SDs from the mean (z)",
+  "yaxis": "left",
+  "h": 260,
+  "series": [
+    {"f": "exp(-x^2/2)/sqrt(2pi)", "from": -2, "to": 2, "area": true, "tone": 2},
+    {"f": "exp(-x^2/2)/sqrt(2pi)", "from": -1, "to": 1, "area": true, "tone": 1},
+    {"f": "exp(-x^2/2)/sqrt(2pi)", "tone": 1},
+    {"points": [[-1, 0.42], [1, 0.42]], "tone": 2, "label": "68%", "at": 0, "pos": "n"},
+    {"points": [[-2, 0.48], [2, 0.48]], "tone": 2, "label": "95%", "at": 0, "pos": "n"},
+    {"points": [[-3, 0.54], [3, 0.54]], "tone": 2, "label": "99.7%", "at": 0, "pos": "n"}
+  ]
+}
+~~~
 
 > [!example]
 > A fund has a mean annual return of 6% and a volatility (SD) of 12%.
@@ -98,6 +165,25 @@ The standard error is the standard deviation of an estimate, here of the sample 
 > - With $n = 400$ days, $SE = 1.0/\sqrt{400} = 0.05\%$. Four times the data halves the standard error.
 >
 > A sample mean from 100 days is accurate to roughly $\pm 0.2\%$ (two standard errors), while a typical daily move is 1%. The average of a short sample of returns is therefore noisy and says little about whether a fund is skilled.
+
+~~~figure
+{
+  "type": "plot",
+  "x": [0, 400],
+  "y": [0, 1.05],
+  "xticks": 100,
+  "yticks": 0.25,
+  "xlabel": "Days in the sample (n)",
+  "ylabel": "Standard error (%)",
+  "series": [
+    {"f": "1/sqrt(x)", "from": 1, "label": "SE = 1.0 / √n", "at": 12, "pos": "ne", "tone": 1}
+  ],
+  "marks": [
+    {"x": 100, "y": 0.1, "label": "n = 100: 0.10%", "pos": "n"},
+    {"x": 400, "y": 0.05, "label": "400: 0.05%", "pos": "nw"}
+  ]
+}
+~~~
 
 > [!recall] Q1.3
 > Square roots: $\sqrt{100} = 10$ and $\sqrt{400} = 20$.`,

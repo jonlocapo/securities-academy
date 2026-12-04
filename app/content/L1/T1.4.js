@@ -126,6 +126,19 @@ $$\text{cash due} = \text{consideration} + \text{fees} + \text{taxes} + \text{ac
 >
 > The same trade in the US would settle on **Tuesday 3 Nov**.
 
+~~~figure
+{
+  "type": "timeline",
+  "n": 2,
+  "labels": ["Mon 2 Nov\nT", "Tue 3 Nov\nT+1", "Wed 4 Nov\nT+2"],
+  "points": [
+    {"at": 0, "label": "Execution,\nconfirmation,\nCCP clears"},
+    {"at": 1, "label": "Instruction\nchecked,\ncash verified"},
+    {"at": 2, "label": "DVP at the\nCSD: shares\nand cash move"}
+  ]
+}
+~~~
+
 > [!eu]
 > From **11 October 2027** this EU flow is shortened by one day under [Regulation (EU) 2025/2075](https://eur-lex.europa.eu/eli/reg/2025/2075/oj), so a Monday trade settles on Tuesday. Operations teams have less time to fix breaks and fund the trade. Allocation, confirmation and matching, which often run into T+1 today, then have to be finished on the trade date.`,
     },

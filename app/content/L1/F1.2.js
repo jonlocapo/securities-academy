@@ -26,6 +26,23 @@ Each year the balance is multiplied by the same growth factor $1 + r$. Starting 
 
 $$FV = PV \times (1 + r)^n$$
 
+~~~figure
+{
+  "type": "timeline",
+  "n": 3,
+  "unit": "Years",
+  "points": [
+    {"at": 0, "label": "PV"},
+    {"at": 3, "label": "FV = PV × (1 + r)³"}
+  ],
+  "arcs": [
+    {"from": 0, "to": 1, "label": "× (1 + r)", "level": 0},
+    {"from": 1, "to": 2, "label": "× (1 + r)", "level": 0},
+    {"from": 2, "to": 3, "label": "× (1 + r)", "level": 0}
+  ]
+}
+~~~
+
 $FV$ is the **future value**. The growth factor $(1+r)$ is the one from Q1.1, and repeated multiplication gives the exponential growth of Q1.5.
 
 > [!recall] Q1.5

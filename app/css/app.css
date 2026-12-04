@@ -746,3 +746,32 @@ input.calc-target, input.calc-target:focus { background: color-mix(in srgb, var(
   .hdr .hdr-inner { padding-top: max(8px, env(safe-area-inset-top)); padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
   main { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
 }
+
+/* figures in lesson cards (js/figure.js) */
+.fig { margin: 1.1rem 0 1.2rem; }
+.fig-svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; font-family: var(--font); font-size: 13px; overflow: visible; }
+.fig-svg text { fill: var(--body); }
+.fig-svg .fig-tick { fill: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.fig-svg .fig-lab { fill: var(--head); font-weight: 600; }
+.fig-svg .fig-note { fill: var(--muted); font-size: 12px; }
+.fig-svg .fig-c1 { fill: var(--accent); } .fig-svg .fig-c2 { fill: var(--head); } .fig-svg .fig-c3 { fill: var(--copper); }
+.fig-grid { stroke: var(--hair); stroke-width: 1; }
+.fig-axis { stroke: var(--border-strong); stroke-width: 1.3; }
+.fig-ref { stroke: var(--muted); stroke-width: 1.1; stroke-dasharray: 4 4; }
+.fig-line { fill: none; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.fig-line.fig-t1, .fig-flow.fig-t1 { stroke: var(--accent); } .fig-line.fig-t2, .fig-flow.fig-t2 { stroke: var(--head); } .fig-line.fig-t3, .fig-flow.fig-t3 { stroke: var(--copper); }
+.fig-dash { stroke-dasharray: 6 5; }
+.fig-dot { stroke: var(--surface); stroke-width: 1.5; }
+.fig-dot.fig-t1 { fill: var(--accent); } .fig-dot.fig-t2 { fill: var(--head); } .fig-dot.fig-t3 { fill: var(--copper); }
+.fig-bar.fig-t1 { fill: color-mix(in srgb, var(--accent) 55%, transparent); stroke: var(--accent); } .fig-bar.fig-t2 { fill: color-mix(in srgb, var(--head) 25%, transparent); stroke: var(--head); } .fig-bar.fig-t3 { fill: color-mix(in srgb, var(--copper) 45%, transparent); stroke: var(--copper); }
+.fig-area.fig-t1 { fill: color-mix(in srgb, var(--accent) 30%, transparent); } .fig-area.fig-t2 { fill: color-mix(in srgb, var(--head) 14%, transparent); } .fig-area.fig-t3 { fill: color-mix(in srgb, var(--copper) 28%, transparent); }
+.fig-flow { stroke-width: 2.6; }
+.fig-arc, .fig-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.fig-head { fill: var(--muted); }
+.fig-box { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1.2; }
+.fig-box.fig-box1 { fill: var(--accent-soft); stroke: var(--accent); } .fig-box.fig-box2 { fill: var(--surface2); } .fig-box.fig-box3 { fill: color-mix(in srgb, var(--copper) 16%, var(--surface)); stroke: var(--copper); }
+.fig-svg .fig-box-t { fill: var(--head); font-weight: 600; } .fig-svg .fig-box-s { fill: var(--muted); font-size: 11.5px; }
+.fig figcaption { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 0.35rem; }
+.fig-svg .fig-lab, .fig-svg .fig-note, .fig-svg .fig-tick { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+.fig-svg .fig-eq { font-size: 26px; }
+.fig-head1 { fill: var(--accent); } .fig-head2 { fill: var(--head); } .fig-head3 { fill: var(--copper); }

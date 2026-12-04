@@ -92,6 +92,21 @@ If a company is liquidated, claims are met in a legal order. In simplified form,
 4. **Preferred shareholders**. Preferred stock pays a fixed dividend, usually has no vote and resembles a perpetual bond. The company has no contractual duty to pay the dividend, but unpaid preferred dividends usually accumulate and must be settled before ordinary shareholders receive anything.
 5. **Ordinary shareholders**, who receive what is left, which is often nothing.
 
+~~~figure
+{
+  "type": "stack",
+  "top": "Paid first",
+  "bottom": "Paid last",
+  "items": [
+    {"label": "Senior secured creditors", "sub": "paid from the pledged assets"},
+    {"label": "Senior unsecured creditors", "sub": "suppliers, unsecured bondholders"},
+    {"label": "Subordinated creditors"},
+    {"label": "Preferred shareholders", "tone": 1},
+    {"label": "Ordinary shareholders", "sub": "what is left, often nothing", "tone": 1}
+  ]
+}
+~~~
+
 A higher legal rank does not guarantee payment in full. If the company's assets are insufficient, even senior creditors may take a loss.
 
 > [!uk]

@@ -99,6 +99,19 @@ Under **trade-date accounting** the asset and the liability are recorded on the 
 | **T+1** (in a T+2 market) | Nothing posted, and the confirmation is matched | Nothing |
 | **Settlement date (S)** | Cash leaves: Dr Client payable / Cr Cash at bank | Position becomes **settled**, and the shares are delivered |
 
+~~~figure
+{
+  "type": "timeline",
+  "n": 2,
+  "labels": ["T\ntrade date", "T+1", "T+2 = S\nsettlement date"],
+  "points": [
+    {"at": 0, "label": "Dr Securities\nCr Client payable"},
+    {"at": 1, "label": "Nothing posted", "tone": 2},
+    {"at": 2, "label": "Dr Client payable\nCr Cash at bank"}
+  ]
+}
+~~~
+
 For a sale the pattern reverses. On trade date the books show a receivable from the buyer in place of the shares (Dr Amount receivable / Cr Securities and the gain), and on settlement date the cash arrives (Dr Cash at bank / Cr Amount receivable).
 
 The journal exercises in this unit post the whole trade directly to cash, as if it settled at once. The result is the same on the day after settlement.
